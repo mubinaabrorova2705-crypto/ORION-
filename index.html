@@ -1,0 +1,1970 @@
+Mana, o‘ng yuqori burchagidagi **Копировать** tugmasini bosishingiz uchun to‘liq, barcha tuzatishlar kiritilgan tayyor `index.html` kodi:
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ORION AI" />
+  <meta name="theme-color" content="#F3FAF6" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%232B7A54'/%3E%3Ccircle cx='90' cy='90' r='44' fill='none' stroke='%23FFFFFF' stroke-width='14'/%3E%3Ccircle cx='124' cy='56' r='10' fill='%23B8EBD0'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232B7A54'/%3E%3Ccircle cx='32' cy='32' r='15' fill='none' stroke='%23FFFFFF' stroke-width='5'/%3E%3Ccircle cx='44' cy='20' r='3.5' fill='%23B8EBD0'/%3E%3C/svg%3E" />
+  <title>ORION AI — Personal Assistant</title>
+  <style>
+    :root {
+      --bg-page: #F3FAF6;
+      --bg-surface: #FFFFFF;
+      --bg-soft: #E6F4EC;
+      --primary: #2B7A54;
+      --primary-dark: #1E593D;
+      --primary-light: #439B70;
+      --text-main: #15281F;
+      --text-muted: #587265;
+      --border: #D9EAE0;
+      --danger: #C94848;
+      --danger-bg: #FDECEC;
+      --warn: #B87B14;
+      --warn-bg: #FFF6E5;
+      --shadow-sm: 0 2px 10px rgba(24, 68, 46, 0.05);
+      --shadow-md: 0 10px 28px rgba(24, 68, 46, 0.10);
+      --radius-md: 14px;
+      --radius-pill: 999px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-page); color: var(--text-main); overflow: hidden; touch-action: manipulation;
+    }
+    .app-shell {
+      display: flex; flex-direction: column; height: 100vh; height: 100dvh;
+      max-width: 540px; margin: 0 auto; background: var(--bg-surface);
+      box-shadow: var(--shadow-md); position: relative;
+    }
+    .toast {
+      position: absolute; top: calc(12px + var(--safe-top)); left: 50%;
+      transform: translateX(-50%) translateY(-130px);
+      background: var(--primary-dark); color: #fff; padding: 10px 16px;
+      border-radius: var(--radius-pill); font-size: 13px; font-weight: 500;
+      box-shadow: var(--shadow-md); z-index: 90; transition: transform 0.28s ease;
+      max-width: 90%; text-align: center; pointer-events: none;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .lock-screen {
+      position: absolute; inset: 0; background: rgba(243, 250, 246, 0.98);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      z-index: 80; display: none; flex-direction: column; align-items: center;
+      justify-content: center; padding: 24px; text-align: center;
+    }
+    .lock-screen.active { display: flex; }
+    .header {
+      padding: calc(10px + var(--safe-top)) 14px 10px;
+      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; z-index: 15;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary-light), var(--primary));
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 17px; flex-shrink: 0; box-shadow: 0 4px 12px rgba(43, 122, 84, 0.24);
+    }
+    .brand-info h1 { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.15; }
+    .brand-status { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #38B376; flex-shrink: 0; }
+    .lang-switcher { display: flex; background: var(--bg-soft); padding: 3px; border-radius: var(--radius-pill); gap: 2px; flex-shrink: 0; }
+    .lang-btn {
+      border: none; background: transparent; color: var(--text-muted);
+      font-size: 11px; font-weight: 700; padding: 6px 8px; border-radius: var(--radius-pill); cursor: pointer;
+    }
+    .lang-btn.active { background: var(--bg-surface); color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .nav-tabs {
+      display: flex; padding: 6px 8px; background: var(--bg-page); border-bottom: 1px solid var(--border);
+      gap: 4px; flex-shrink: 0; overflow-x: auto; scrollbar-width: none;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+    .nav-tab {
+      flex: 1; min-width: 62px; border: none; background: transparent; color: var(--text-muted);
+      font-size: 11.5px; font-weight: 600; padding: 8px 4px; border-radius: 11px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    }
+    .nav-tab .ico { font-size: 15px; line-height: 1; }
+    .nav-tab.active { background: var(--bg-surface); color: var(--primary); box-shadow: var(--shadow-sm); }
+    .view { display: none; flex: 1; flex-direction: column; overflow: hidden; background: var(--bg-page); }
+    .view.active { display: flex; }
+    .quick-actions { display: flex; gap: 7px; padding: 9px 12px 4px; overflow-x: auto; scrollbar-width: none; flex-shrink: 0; }
+    .quick-actions::-webkit-scrollbar { display: none; }
+    .chip {
+      border: 1px solid var(--border); background: var(--bg-surface); color: var(--primary-dark);
+      font-size: 12.5px; font-weight: 500; padding: 7px 12px; border-radius: var(--radius-pill);
+      white-space: nowrap; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    .chip:active { background: var(--bg-soft); }
+    .chat-messages {
+      flex: 1; overflow-y: auto; padding: 10px 14px 16px; display: flex;
+      flex-direction: column; gap: 11px; -webkit-overflow-scrolling: touch;
+    }
+    .msg-row { display: flex; flex-direction: column; max-width: 88%; animation: fadeUp 0.18s ease-out; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .msg-row.user { align-self: flex-end; align-items: flex-end; }
+    .msg-row.assistant { align-self: flex-start; align-items: flex-start; }
+    .bubble { padding: 11px 14px; border-radius: 18px; font-size: 15px; line-height: 1.48; word-wrap: break-word; overflow-wrap: anywhere; }
+    .msg-row.user .bubble {
+      background: linear-gradient(135deg, var(--primary-light), var(--primary));
+      color: #FFFFFF; border-bottom-right-radius: 5px; box-shadow: 0 3px 10px rgba(43, 122, 84, 0.20);
+    }
+    .msg-row.assistant .bubble {
+      background: var(--bg-surface); color: var(--text-main); border: 1px solid var(--border);
+      border-bottom-left-radius: 5px; box-shadow: var(--shadow-sm);
+    }
+    .bubble p { margin: 0 0 6px; }
+    .bubble p:last-child { margin-bottom: 0; }
+    .bubble ul { margin: 4px 0 6px; padding-left: 18px; }
+    .bubble li { margin-bottom: 3px; }
+    .bubble code { background: var(--bg-soft); color: var(--primary-dark); padding: 1px 5px; border-radius: 5px; font-size: 13px; }
+    .bubble a { color: var(--primary); font-weight: 600; text-decoration: underline; }
+    .msg-meta { font-size: 10.5px; color: var(--text-muted); margin-top: 3px; padding: 0 4px; }
+    .typing-dots { display: inline-flex; gap: 4px; padding: 4px 2px; }
+    .typing-dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--primary-light); animation: bounce 1.1s infinite ease-in-out; }
+    .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes bounce { 0%, 80%, 100% { transform: scale(0.7); opacity: 0.5; } 40% { transform: scale(1); opacity: 1; } }
+    .composer {
+      padding: 9px 12px calc(9px + var(--safe-bottom)); background: var(--bg-surface);
+      border-top: 1px solid var(--border); display: flex; align-items: flex-end; gap: 8px; flex-shrink: 0;
+    }
+    .composer textarea {
+      flex: 1; border: 1px solid var(--border); background: var(--bg-page); border-radius: 22px;
+      padding: 10px 15px; font-size: 16px; font-family: inherit; color: var(--text-main);
+      resize: none; max-height: 110px; line-height: 1.35; outline: none;
+    }
+    .composer textarea:focus { border-color: var(--primary); background: var(--bg-surface); }
+    .send-btn {
+      width: 42px; height: 42px; border-radius: 50%; border: none; background: var(--primary);
+      color: #fff; font-size: 18px; font-weight: 700; display: flex; align-items: center;
+      justify-content: center; cursor: pointer; flex-shrink: 0; box-shadow: 0 3px 10px rgba(43, 122, 84, 0.28);
+    }
+    .send-btn:active { transform: scale(0.94); background: var(--primary-dark); }
+    .panel-scroll { flex: 1; overflow-y: auto; padding: 14px 14px calc(24px + var(--safe-bottom)); -webkit-overflow-scrolling: touch; }
+    .card {
+      background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow-sm);
+    }
+    .card h2 { margin: 0 0 6px; font-size: 15.5px; color: var(--primary-dark); display: flex; align-items: center; gap: 6px; }
+    .card p.sub { margin: 0 0 11px; font-size: 12.5px; color: var(--text-muted); line-height: 1.42; }
+    .seg-bar { display: flex; background: var(--bg-soft); padding: 3px; border-radius: 12px; gap: 4px; margin-bottom: 12px; }
+    .seg-btn {
+      flex: 1; border: none; background: transparent; color: var(--text-muted);
+      font-size: 12.5px; font-weight: 600; padding: 8px 6px; border-radius: 9px; cursor: pointer;
+    }
+    .seg-btn.active { background: var(--bg-surface); color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .sub-panel { display: none; }
+    .sub-panel.active { display: block; }
+    .input-row { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .field {
+      width: 100%; border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px;
+      font-size: 16px; font-family: inherit; background: var(--bg-page); color: var(--text-main); outline: none;
+    }
+    .field:focus { border-color: var(--primary); background: var(--bg-surface); }
+    .btn {
+      border: none; border-radius: 11px; padding: 10px 14px; font-size: 14px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px;
+    }
+    .btn:active { opacity: 0.88; transform: scale(0.99); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-soft { background: var(--bg-soft); color: var(--primary-dark); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
+    .btn-sm { min-height: 34px; padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin: 10px 0 5px; }
+    .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: var(--radius-pill); background: var(--bg-soft); color: var(--primary-dark); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn); }
+    .list-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .list-item:last-child { border-bottom: none; }
+    .item-left { display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 0; }
+    .item-left input[type="checkbox"] { width: 21px; height: 21px; accent-color: var(--primary); margin-top: 2px; flex-shrink: 0; cursor: pointer; }
+    .item-title { font-size: 14.5px; line-height: 1.38; word-break: break-word; }
+    .item-title.done { text-decoration: line-through; color: var(--text-muted); }
+    .item-meta { font-size: 11.5px; color: var(--text-muted); margin-top: 3px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .item-actions { display: flex; gap: 4px; flex-shrink: 0; }
+    .icon-btn {
+      border: none; background: var(--bg-page); color: var(--text-muted); width: 32px; height: 32px;
+      border-radius: 8px; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .flashcard {
+      background: linear-gradient(160deg, #FFFFFF 0%, #F1F9F4 100%);
+      border: 1.5px solid var(--border); border-radius: 18px; padding: 20px 16px; min-height: 165px;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      text-align: center; cursor: pointer; box-shadow: var(--shadow-sm); margin-bottom: 12px; user-select: none;
+    }
+    .flashcard-cat { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--primary); margin-bottom: 10px; }
+    .flashcard-text { font-size: 16px; font-weight: 600; line-height: 1.45; color: var(--text-main); }
+    .flashcard-hint { font-size: 11.5px; color: var(--text-muted); margin-top: 12px; }
+    .progress-bar { height: 7px; background: var(--bg-soft); border-radius: var(--radius-pill); overflow: hidden; margin: 8px 0 12px; }
+    .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.25s ease; }
+    .quiz-opt {
+      width: 100%; text-align: left; border: 1px solid var(--border); background: var(--bg-page);
+      color: var(--text-main); padding: 11px 12px; border-radius: 11px; font-size: 14px; margin-bottom: 8px; cursor: pointer; line-height: 1.35;
+    }
+    .quiz-opt.correct { background: #E3F6EC; border-color: #2B7A54; color: #164A31; font-weight: 600; }
+    .quiz-opt.wrong { background: #FDECEC; border-color: #C94848; color: #8A2424; }
+    .result-box { background: var(--bg-page); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; margin-top: 10px; }
+    .stats-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .mnemonic-item { border-bottom: 1px solid var(--border); padding: 9px 0; }
+    .mnemonic-item:last-child { border-bottom: none; }
+    .calc-out { font-size: 13px; font-weight: 600; color: var(--primary-dark); margin: -4px 0 8px; min-height: 16px; }
+    .calc-out.err { color: var(--danger); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="toast" class="toast"></div>
+
+    <!-- PIN Lock Screen -->
+    <div id="lockScreen" class="lock-screen">
+      <div class="brand-logo" style="width:60px;height:60px;font-size:24px;margin-bottom:14px;">O</div>
+      <h2 style="margin:0 0 6px;">ORION AI</h2>
+      <p id="lockPrompt" style="color:var(--text-muted);font-size:14px;margin:0 0 18px;"></p>
+      <input id="pinUnlockInput" type="password" inputmode="numeric" maxlength="6" class="field" style="max-width:180px;text-align:center;letter-spacing:6px;" placeholder="••••" />
+      <button id="pinUnlockBtn" class="btn btn-primary" style="margin-top:12px;min-width:150px;"></button>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-logo">O</div>
+        <div class="brand-info">
+          <h1>ORION AI</h1>
+          <div class="brand-status"><span class="status-dot"></span><span id="statusLabel"></span></div>
+        </div>
+      </div>
+      <div class="lang-switcher" role="group" aria-label="Language">
+        <button class="lang-btn" data-lang="uz">UZ</button>
+        <button class="lang-btn" data-lang="ru">RU</button>
+        <button class="lang-btn" data-lang="tr">TR</button>
+        <button class="lang-btn active" data-lang="en">EN</button>
+      </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav-tabs" aria-label="Primary Navigation">
+      <button class="nav-tab active" data-view="chatView" id="tabChat"><span class="ico">💬</span><span class="lbl"></span></button>
+      <button class="nav-tab" data-view="studyView" id="tabStudy"><span class="ico">🩺</span><span class="lbl"></span></button>
+      <button class="nav-tab" data-view="docsView" id="tabDocs"><span class="ico">📝</span><span class="lbl"></span></button>
+      <button class="nav-tab" data-view="tasksView" id="tabTasks"><span class="ico">✅</span><span class="lbl"></span></button>
+      <button class="nav-tab" data-view="vaultView" id="tabVault"><span class="ico">🧠</span><span class="lbl"></span></button>
+    </nav>
+
+    <!-- 1. CHAT VIEW -->
+    <section id="chatView" class="view active">
+      <div class="quick-actions" id="quickActions"></div>
+      <div class="chat-messages" id="chatMessages"></div>
+      <div class="composer">
+        <textarea id="chatInput" rows="1"></textarea>
+        <button id="sendBtn" class="send-btn" aria-label="Send">↑</button>
+      </div>
+    </section>
+
+    <!-- 2. MEDICAL STUDY VIEW -->
+    <section id="studyView" class="view">
+      <div class="panel-scroll">
+        <div class="seg-bar">
+          <button class="seg-btn active" data-study="flashcardsPanel" id="segFlash"></button>
+          <button class="seg-btn" data-study="quizPanel" id="segQuiz"></button>
+          <button class="seg-btn" data-study="calcPanel" id="segCalc"></button>
+        </div>
+
+        <!-- Flashcards -->
+        <div id="flashcardsPanel" class="sub-panel active">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <h2 id="fcTitle" style="margin:0;"></h2>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span class="badge" id="fcCounter">0 / 0</span>
+                <button class="icon-btn" id="fcEditBtn" title="Edit">✏️</button>
+                <button class="icon-btn" id="fcDelBtn" title="Delete">🗑️</button>
+              </div>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="fcProgress"></div></div>
+
+            <div class="flashcard" id="flashcardBox">
+              <div class="flashcard-cat" id="fcCategory"></div>
+              <div class="flashcard-text" id="fcText"></div>
+              <div class="flashcard-hint" id="fcHint"></div>
+            </div>
+
+            <div class="input-row" style="margin-bottom:0;">
+              <button class="btn btn-soft" style="flex:1;" id="fcPrevBtn"></button>
+              <button class="btn btn-primary" style="flex:1;" id="fcMasterBtn"></button>
+              <button class="btn btn-soft" style="flex:1;" id="fcNextBtn"></button>
+            </div>
+            <button class="btn btn-soft" id="fcRestoreBtn" style="width:100%;margin-top:8px;display:none;"></button>
+          </div>
+
+          <div class="card">
+            <h2 id="addFcHeading"></h2>
+            <input id="newFcCat" class="field" style="margin-bottom:8px;" />
+            <input id="newFcQ" class="field" style="margin-bottom:8px;" />
+            <textarea id="newFcA" class="field" rows="2"></textarea>
+            <div class="input-row" style="margin-top:8px;margin-bottom:0;">
+              <button id="addFcBtn" class="btn btn-primary" style="flex:2;"></button>
+              <button id="cancelFcEditBtn" class="btn btn-soft" style="flex:1;display:none;"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Clinical Quiz -->
+        <div id="quizPanel" class="sub-panel">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <h2 style="margin:0;" id="quizHeading"></h2>
+              <span class="badge" id="quizScoreBadge"></span>
+            </div>
+            <div id="quizBody">
+              <p id="quizQuestion" style="font-size:15px;font-weight:600;line-height:1.45;margin:0 0 12px;"></p>
+              <div id="quizOptions"></div>
+              <div id="quizFeedback" class="result-box" style="display:none;"></div>
+              <button id="quizNextBtn" class="btn btn-primary" style="width:100%;margin-top:10px;display:none;"></button>
+            </div>
+            <div id="quizSummary" style="display:none;text-align:center;padding:10px 0;">
+              <div id="quizFinalScore" style="font-size:28px;font-weight:700;color:var(--primary);margin-bottom:6px;"></div>
+              <p id="quizFinalMsg" style="font-size:14.5px;color:var(--text-main);margin:0 0 14px;line-height:1.45;"></p>
+              <button id="quizRestartBtn" class="btn btn-primary" style="width:100%;"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calculators & Mnemonics -->
+        <div id="calcPanel" class="sub-panel">
+          <div class="card">
+            <h2 id="calcHeading"></h2>
+            <label class="label" id="lblBmi"></label>
+            <div class="input-row">
+              <input id="bmiWeight" type="number" step="0.1" inputmode="decimal" class="field" style="flex:1;" />
+              <input id="bmiHeight" type="number" step="0.1" inputmode="decimal" class="field" style="flex:1;" />
+              <button id="calcBmiBtn" class="btn btn-primary"></button>
+            </div>
+            <div id="bmiResult" class="calc-out"></div>
+
+            <label class="label" id="lblMap"></label>
+            <div class="input-row">
+              <input id="mapSbp" type="number" inputmode="numeric" class="field" style="flex:1;" />
+              <input id="mapDbp" type="number" inputmode="numeric" class="field" style="flex:1;" />
+              <button id="calcMapBtn" class="btn btn-primary"></button>
+            </div>
+            <div id="mapResult" class="calc-out"></div>
+
+            <label class="label" id="lblCa"></label>
+            <div class="input-row">
+              <input id="caMeas" type="number" step="0.1" inputmode="decimal" class="field" style="flex:1;" />
+              <input id="caAlb" type="number" step="0.1" inputmode="decimal" class="field" style="flex:1;" />
+              <button id="calcCaBtn" class="btn btn-primary"></button>
+            </div>
+            <div id="caResult" class="calc-out"></div>
+          </div>
+
+          <div class="card">
+            <h2 id="mnemHeading"></h2>
+            <div id="mnemonicsList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. DOCUMENT STUDIO VIEW -->
+    <section id="docsView" class="view">
+      <div class="panel-scroll">
+        <div class="card">
+          <h2 id="docsHeading"></h2>
+          <p class="sub" id="docsSub"></p>
+          <textarea id="docInput" class="field" rows="5"></textarea>
+          <div class="input-row" style="margin-top:10px;">
+            <select id="docTargetLang" class="field" style="flex:1;">
+              <option value="en">EN — English</option>
+              <option value="uz">UZ — O'zbekcha</option>
+              <option value="ru">RU — Русский</option>
+              <option value="tr">TR — Türkçe</option>
+            </select>
+            <select id="docTemplateSelect" class="field" style="flex:1;"></select>
+          </div>
+          <div class="input-row" style="margin-bottom:0;">
+            <button id="docSummarizeBtn" class="btn btn-primary" style="flex:1;"></button>
+            <button id="docPolishBtn" class="btn btn-soft" style="flex:1;"></button>
+            <button id="docTranslateBtn" class="btn btn-soft" style="flex:1;"></button>
+          </div>
+          <div id="docStats" class="stats-row"></div>
+          <div id="docOutput" class="result-box" style="display:none;"></div>
+          <div id="docOutputActions" class="input-row" style="display:none;margin-top:10px;margin-bottom:0;">
+            <button id="docCopyBtn" class="btn btn-soft btn-sm" style="flex:1;"></button>
+            <button id="docToChatBtn" class="btn btn-soft btn-sm" style="flex:1;"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. TASKS & REMINDERS VIEW -->
+    <section id="tasksView" class="view">
+      <div class="panel-scroll">
+        <div class="card">
+          <h2 id="tasksHeading"></h2>
+          <p class="sub" id="tasksSub"></p>
+          <div class="input-row"><input id="taskTitleInput" class="field" /></div>
+          <div class="input-row">
+            <input id="taskTimeInput" type="time" class="field" style="flex:1;" />
+            <select id="taskCatSelect" class="field" style="flex:1;"></select>
+          </div>
+          <button id="addTaskBtn" class="btn btn-primary" style="width:100%;"></button>
+        </div>
+        <div class="card">
+          <div class="seg-bar" style="margin-bottom:10px;">
+            <button class="seg-btn active" data-tfilter="all" id="fAllBtn"></button>
+            <button class="seg-btn" data-tfilter="active" id="fActiveBtn"></button>
+            <button class="seg-btn" data-tfilter="done" id="fDoneBtn"></button>
+          </div>
+          <div id="taskList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. VAULT & PRIVACY VIEW -->
+    <section id="vaultView" class="view">
+      <div class="panel-scroll">
+        <div class="card">
+          <h2 id="profileHeading"></h2>
+          <label class="label" for="userNameInput" id="lblUserName"></label>
+          <input id="userNameInput" class="field" />
+          <label class="label" for="studyFocusInput" id="lblStudyFocus"></label>
+          <input id="studyFocusInput" class="field" />
+          <button id="saveProfileBtn" class="btn btn-primary" style="width:100%;margin-top:10px;"></button>
+        </div>
+
+        <div class="card">
+          <h2 id="memoryHeading"></h2>
+          <p class="sub" id="memorySub"></p>
+          <div class="input-row">
+            <input id="memoryInput" class="field" style="flex:2;" />
+            <select id="memoryCatSelect" class="field" style="flex:1;"></select>
+          </div>
+          <button id="addMemoryBtn" class="btn btn-primary" style="width:100%;margin-bottom:10px;"></button>
+          <input id="memorySearchInput" class="field" style="margin-bottom:8px;" />
+          <div id="memoryList"></div>
+        </div>
+
+        <div class="card">
+          <h2 id="privHeading"></h2>
+          <p class="sub" id="privSub"></p>
+          <div class="input-row">
+            <input id="pinSetInput" type="password" inputmode="numeric" maxlength="6" class="field" style="flex:1;" />
+            <button id="setPinBtn" class="btn btn-soft"></button>
+          </div>
+          <div class="input-row">
+            <button id="exportDataBtn" class="btn btn-soft" style="flex:1;"></button>
+            <button id="importTriggerBtn" class="btn btn-soft" style="flex:1;"></button>
+            <input id="importFileInput" type="file" accept="application/json" style="display:none;" />
+          </div>
+          <div class="input-row" style="margin-bottom:0;">
+            <button id="clearChatBtn" class="btn btn-soft" style="flex:1;"></button>
+            <button id="wipeAllBtn" class="btn btn-danger" style="flex:1;"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "orion_ai_prototype_v3";
+      const MAX_MESSAGES = 80;
+
+      /* ---------------------------------------------------------------
+       * 1. COMPLETE 4-LANGUAGE DICTIONARY (UZ / RU / TR / EN)
+       * --------------------------------------------------------------- */
+      const I18N = {
+        en: {
+          tabs: { chat: "Chat", study: "Med Study", docs: "Docs", tasks: "Tasks", vault: "Vault" },
+          status: "Offline Ready • Private",
+          placeholder: "Ask ORION anything...",
+          you: "You",
+          welcome: "Hello! I am **ORION AI**, your personal assistant.\nI work in **Uzbek, Russian, Turkish, and English** and store all your data privately on this device.\n\nTry:\n• `Explain beta-blockers` → then ask `more details`\n• `Remember that I prefer concise bullet points`\n• `Remind me to review anatomy at 19:00`\n• `Research Atrial Fibrillation`",
+          chips: [
+            { label: "🩺 Beta-Blockers", prompt: "Explain beta-blockers clearly" },
+            { label: "🧠 Save Preference", prompt: "Remember that I prefer concise medical bullet points" },
+            { label: "📅 Add Reminder", prompt: "Remind me to review cardiology flashcards at 19:00" },
+            { label: "🔍 Research", prompt: "Research Atrial Fibrillation" },
+            { label: "🧠 My Memory", prompt: "What do you remember about me?" }
+          ],
+          lock: { prompt: "Enter your privacy PIN to unlock", wrong: "Incorrect PIN. Try again.", unlockBtn: "Unlock" },
+          study: {
+            segFlash: "Flashcards", segQuiz: "Clinical Quiz", segCalc: "Calc & Pearls",
+            fcTitle: "Active Recall Deck", fcHintFront: "Tap card to reveal answer", fcHintBack: "Answer shown — tap to see question",
+            fcPrev: "← Prev", fcNext: "Next →", fcMaster: "✓ Mastered", fcUnmaster: "↺ Unmark",
+            fcMasteredTag: "MASTERED", fcEmpty: "No flashcards in deck.", fcRestore: "↺ Restore Default Cards",
+            fcAddHead: "+ Add Custom Flashcard", fcEditHead: "✏️ Edit Flashcard",
+            fcCatPh: "Subject (e.g., Pharmacology)", fcQPh: "Question / Clinical Prompt", fcAPh: "High-yield Answer & Pearl",
+            fcSaveBtn: "Save Flashcard", fcUpdateBtn: "Update Flashcard", fcCancelBtn: "Cancel",
+            quizHead: "Medical Practice Quiz", quizScore: "Score", quizNext: "Next Question →",
+            quizFinish: "See Final Results", quizDoneTitle: "Quiz Completed!",
+            quizDoneMsgHigh: "Excellent clinical reasoning! Keep reinforcing with flashcards.",
+            quizDoneMsgMid: "Good effort! Review the missed rationales and try again.",
+            quizRestart: "↺ Restart Quiz", quizCorrect: "✅ Correct! ", quizWrong: "❌ Review: ",
+            calcHead: "📊 Clinical Calculators", calcBtn: "Calc",
+            bmiLabel: "BMI (Body Mass Index)", bmiWPh: "Weight (kg)", bmiHPh: "Height (cm)",
+            bmiErr: "Enter valid weight (10–400 kg) and height (40–260 cm).",
+            bmiMeterWarn: "Enter height in centimeters (e.g., 175), not meters.",
+            bmiCats: ["Underweight", "Normal", "Overweight", "Obese"],
+            mapLabel: "Mean Arterial Pressure (MAP = [SBP + 2×DBP] / 3)", mapSbpPh: "SBP (mmHg)", mapDbpPh: "DBP (mmHg)",
+            mapErr: "Enter valid SBP (40–300) and DBP (20–200) mmHg.",
+            mapOrderErr: "Systolic BP (SBP) must be greater than Diastolic BP (DBP).",
+            mapLow: "Low (<65 mmHg — organ hypoperfusion risk)", mapHigh: "Elevated (>100 mmHg)", mapNorm: "Normal (70–100 mmHg)",
+            caLabel: "Corrected Calcium (Ca + 0.8 × [4.0 − Albumin])", caPh: "Ca (mg/dL)", albPh: "Albumin (g/dL)",
+            caErr: "Enter valid Calcium (2–20 mg/dL) and Albumin (0.5–7.0 g/dL).",
+            caNormNote: "Normal range: 8.5–10.5 mg/dL",
+            mnemHead: "💡 High-Yield Medical Mnemonics",
+            mnemonics: [
+              { title: "BEAM — Beta-1 Cardioselective Blockers", desc: "Bisoprolol, Esmolol, Atenolol, Metoprolol" },
+              { title: "MUDPILES — High Anion Gap Metabolic Acidosis", desc: "Methanol, Uremia, DKA, Propylene glycol, Isoniazid/Iron, Lactic acidosis, Ethylene glycol, Salicylates" },
+              { title: "CRAB — Multiple Myeloma Features", desc: "HyperCalcemia, Renal failure, Anemia, Bone lytic lesions" },
+              { title: "MONA — Initial ACS / Chest Pain Recall", desc: "Morphine (if refractory), Oxygen (if SpO2 <90%), Nitrates, Aspirin (+ P2Y12 / Heparin)" }
+            ]
+          },
+          docs: {
+            heading: "Document & Writing Studio",
+            sub: "Write, summarize, polish, or translate text locally on your iPhone — zero internet or paid API needed.",
+            inputPh: "Paste or type text, study notes, or an email draft here...",
+            tplDefault: "Insert Template...", tplSoap: "🩺 SOAP Clinical Note", tplStudy: "📚 Study Summary Sheet",
+            tplEmail: "✉️ Formal Academic Email", tplPlan: "📅 Daily Study Plan",
+            btnSum: "Summarize", btnPol: "Edit & Polish", btnTr: "Translate",
+            btnCopy: "📋 Copy Result", btnToChat: "💬 Ask ORION",
+            words: "words", chars: "chars", minRead: "min read", glossMatches: "Offline glossary matches",
+            templates: {
+              soap: "S (Subjective): Chief complaint, onset, duration, associated symptoms.\nO (Objective): Vitals (BP, HR, RR, SpO2, Temp), Physical exam findings.\nA (Assessment): Primary working diagnosis & differential.\nP (Plan): Diagnostics, medications, patient education, follow-up.",
+              study: "Topic:\n1. Core Definition:\n2. Mechanism / Pathophysiology:\n3. Key Clinical Signs:\n4. First-Line Management:\n5. High-Yield Exam Pearl:",
+              email: "Subject: Inquiry Regarding [Topic]\n\nDear Professor / Doctor,\n\nI hope you are doing well. I am writing to kindly ask about...\n\nThank you very much for your time and guidance.\n\nBest regards,\n[Your Name]",
+              plan: "Daily Study Plan:\n• 08:30 - 09:30: Active Recall Flashcards\n• 10:00 - 11:30: Core Lecture / Chapter Reading\n• 15:00 - 16:00: Practice Questions & Error Review\n• 19:00 - 19:30: Quick Spaced Repetition"
+            }
+          },
+          tasks: {
+            heading: "Daily Tasks & Reminders",
+            sub: "Add plans below or type in Chat (e.g., 'Remind me to review anatomy at 19:00'). Tap 📅 to export to iPhone Calendar.",
+            titlePh: "Task or study goal...", addBtn: "+ Add Task",
+            fAll: "All", fActive: "Active", fDone: "Completed",
+            empty: "No tasks in this view. Add one above or ask ORION in Chat!", today: "Today",
+            cats: { Study: "📚 Study", Medical: "🩺 Medical", Personal: "🌿 Personal", Urgent: "⚡ Urgent" }
+          },
+          vault: {
+            profHead: "Personal Profile", lblName: "Your Name", namePh: "e.g., Azizbek",
+            lblFocus: "Study / Career Focus", focusPh: "e.g., 3rd Year Medicine, Pharmacology", saveProfBtn: "Save Profile",
+            memHead: "Personal Memory Vault", memSub: "Stored privately on your iPhone. ORION uses these facts to personalize answers.",
+            memPh: "e.g., I prefer concise bullet-point notes...", addMemBtn: "Save to Memory",
+            memSearchPh: "🔍 Search saved memories...",
+            memEmpty: "No memories found. Tell ORION 'Remember...' in Chat or add one above.",
+            memCats: { Preference: "Preference", Medical: "Medical", Personal: "Personal" },
+            privHead: "🔒 Privacy, Backup & Telegram Sync",
+            privSub: "100% local-first storage. Lock with a PIN or export backup JSON for future Telegram bot integration.",
+            pinPh: "Set 4–6 digit PIN", setPinBtn: "Set PIN", exportBtn: "⬇ Export JSON", importBtn: "⬆ Import JSON",
+            clearChatBtn: "Clear Chat", wipeBtn: "Erase All Data"
+          },
+          toasts: {
+            saved: "Saved locally on your device", copied: "Copied to clipboard", copyManual: "Select and copy text manually",
+            enterText: "Enter text first", enterTask: "Enter a task title", enterMem: "Enter something to remember",
+            enterFc: "Enter both question and answer", fcSaved: "Flashcard saved!", fcUpdated: "Flashcard updated!",
+            fcDeleted: "Flashcard deleted", pinSet: "Privacy PIN enabled", pinRemoved: "Privacy PIN removed",
+            pinInvalid: "PIN must be 4–6 digits", backupExported: "Backup JSON exported", backupRestored: "Backup restored!",
+            backupInvalid: "Invalid backup file", chatCleared: "Chat cleared", allErased: "All personal data erased",
+            icsReady: "Calendar event (.ics) ready", reminderPrefix: "⏰ Reminder:",
+            wipeConfirm: "Erase all ORION AI chats, tasks, flashcards, and memories from this device?"
+          }
+        },
+        uz: {
+          tabs: { chat: "Suhbat", study: "Tibbiyot", docs: "Hujjatlar", tasks: "Vazifalar", vault: "Xotira" },
+          status: "Oflayn Tayyor • Xavfsiz",
+          placeholder: "ORIONdan xohlagan narsani so'rang...",
+          you: "Siz",
+          welcome: "Assalomu alaykum! Men **ORION AI** — sizning shaxsiy yordamchingizman.\n**O'zbek, rus, turk va ingliz** tillarida ishlayman hamda barcha ma'lumotlaringizni faqat shu qurilmada saqlayman.\n\nSinab ko'ring:\n• `Beta-blokatorlarni tushuntir` → keyin `batafsil` deb yozing\n• `Eslab qol: men qisqa punktli konspektlarni yoqtiraman`\n• `Menga soat 19:00 da kardiologiya takrorlashni eslat`\n• `Qidir: Qandli diabet`",
+          chips: [
+            { label: "🩺 Beta-blokatorlar", prompt: "Beta-blokatorlarni tushuntir" },
+            { label: "🧠 Eslab qol", prompt: "Eslab qol: men qisqa tibbiy konspektlarni yoqtiraman" },
+            { label: "📅 Eslatma qo'sh", prompt: "Menga soat 19:00 da kardiologiya takrorlashni eslat" },
+            { label: "🔍 Qidiruv", prompt: "Qidir: Miokard infarkti" },
+            { label: "🧠 Nimalarni eslaysan?", prompt: "Men haqimda nimalarni eslaysan?" }
+          ],
+          lock: { prompt: "Kirish uchun maxfiy PIN-kodni kiriting", wrong: "PIN-kod noto'g'ri. Qayta urining.", unlockBtn: "Ochish" },
+          study: {
+            segFlash: "Kartochkalar", segQuiz: "Klinik Test", segCalc: "Kalkulyator",
+            fcTitle: "Faol Takrorlash", fcHintFront: "Javobni ko'rish uchun bosing", fcHintBack: "Javob ko'rsatildi — savol uchun bosing",
+            fcPrev: "← Oldingi", fcNext: "Keyingi →", fcMaster: "✓ O'zlashtirildi", fcUnmaster: "↺ Bekor qilish",
+            fcMasteredTag: "O'ZLASHTIRILDI", fcEmpty: "Kartochkalar bo'sh.", fcRestore: "↺ Standart kartochkalarni tiklash",
+            fcAddHead: "+ Yangi kartochka qo'shish", fcEditHead: "✏️ Kartochkani tahrirlash",
+            fcCatPh: "Fan (masalan, Farmakologiya)", fcQPh: "Savol / Klinik holat", fcAPh: "Qisqa javob va klinik izoh",
+            fcSaveBtn: "Saqlash", fcUpdateBtn: "Yangilash", fcCancelBtn: "Bekor",
+            quizHead: "Tibbiy Amaliy Test", quizScore: "Natija", quizNext: "Keyingi savol →",
+            quizFinish: "Yakuniy natijani ko'rish", quizDoneTitle: "Test yakunlandi!",
+            quizDoneMsgHigh: "Ajoyib klinik fikrlash! Kartochkalar bilan mustahkamlab boring.",
+            quizDoneMsgMid: "Yaxshi harakat! Xato javoblar izohini ko'rib, qayta urinib ko'ring.",
+            quizRestart: "↺ Testni qayta boshlash", quizCorrect: "✅ To'g'ri! ", quizWrong: "❌ Izoh: ",
+            calcHead: "📊 Klinik Kalkulyatorlar", calcBtn: "Hisobla",
+            bmiLabel: "TVI — Tana Vazni Indeksi (BMI)", bmiWPh: "Vazn (kg)", bmiHPh: "Bo'y (sm)",
+            bmiErr: "To'g'ri vazn (10–400 kg) va bo'y (40–260 sm) kiriting.",
+            bmiMeterWarn: "Bo'yni metrda emas, santimetrda kiriting (masalan, 175).",
+            bmiCats: ["Vazn yetishmovchiligi", "Me'yoriy vazn", "Ortiqcha vazn", "Semizlik"],
+            mapLabel: "O'rtacha Arterial Bosim (MAP = [SAB + 2×DAB] / 3)", mapSbpPh: "Sistolik (SAB)", mapDbpPh: "Diastolik (DAB)",
+            mapErr: "To'g'ri SAB (40–300) va DAB (20–200) mmHg kiriting.",
+            mapOrderErr: "Sistolik bosim (SAB) Diastolik bosimdan (DAB) katta bo'lishi kerak.",
+            mapLow: "Past (<65 mmHg — a'zolarda qon aylanishi pasayish xavfi)", mapHigh: "Yuqori (>100 mmHg)", mapNorm: "Me'yor (70–100 mmHg)",
+            caLabel: "To'g'rilangan Kalsiy (Ca + 0.8 × [4.0 − Albumin])", caPh: "Ca (mg/dL)", albPh: "Albumin (g/dL)",
+            caErr: "To'g'ri Kalsiy (2–20 mg/dL) va Albumin (0.5–7.0 g/dL) kiriting.",
+            caNormNote: "Me'yor: 8.5–10.5 mg/dL",
+            mnemHead: "💡 Muhim Tibbiy Mnemonikalar",
+            mnemonics: [
+              { title: "BEAM — β1-kardioselektiv blokatorlar", desc: "Bisoprolol, Esmolol, Atenolol, Metoprolol" },
+              { title: "MUDPILES — Yuqori anion oraliqli metabolik atsidoz", desc: "Metanol, Uremiya, DKA, Propilenglikol, Izoniazid/Temir, Laktatatsidoz, Etilenglikol, Salitsilatlar" },
+              { title: "CRAB — Ko'p sonli miyeloma belgilari", desc: "GiperKalsiyemiya, Buyrak (Renal) yetishmovchiligi, Anemiya, Suyak (Bone) zararlanishi" },
+              { title: "MONA — O'tkir koronar sindromda tezkor yordam", desc: "Morfin (zarur bo'lsa), Kislorod (SpO2 <90% bo'lsa), Nitratlar, Aspirin" }
+            ]
+          },
+          docs: {
+            heading: "Hujjatlar va Yozuv Studiyasi",
+            sub: "Matnlarni internet va pullik APIsiz, to'g'ridan-to'g'ri iPhone’da qisqartiring, tahrirlang yoki tarjima qiling.",
+            inputPh: "Matn, ma'ruza konspekti yoki xat qoralamasini shu yerga yozing...",
+            tplDefault: "Shablon tanlash...", tplSoap: "🩺 SOAP Klinik yozuv", tplStudy: "📚 Mavzu konspekti",
+            tplEmail: "✉️ Rasmiy akademik xat", tplPlan: "📅 Kunlik o'qish rejasi",
+            btnSum: "Qisqartirish", btnPol: "Tahrirlash", btnTr: "Tarjima",
+            btnCopy: "📋 Nusxalash", btnToChat: "💬 ORIONdan so'rash",
+            words: "so'z", chars: "belgi", minRead: "daq o'qish", glossMatches: "Lug'atdan topilgan so'zlar",
+            templates: {
+              soap: "S (Subyektiv): Asosiy shikoyat, boshlanish vaqti, davomiyligi, hamroh belgilar.\nO (Obyektiv): Hayotiy ko'rsatkichlar (QB, Puls, Nafas, SpO2, Harorat), ko'rik natijalari.\nA (Baholash): Asosiy taxminiy tashxis va differensial tashxis.\nP (Reja): Tekshiruvlar, dorilar, bemorga tavsiya va kuzatuv.",
+              study: "Mavzu:\n1. Asosiy ta'rif:\n2. Patofiziologiya / Mexanizm:\n3. Asosiy klinik belgilar:\n4. Birinchi qator davolash:\n5. Imtihon uchun muhim qoida:",
+              email: "Mavzu: [Mavzu nomi] bo'yicha murojaat\n\nHurmatli professor / doktor,\n\nSizga quyidagi masala yuzasidan murojaat qilmoqdamiz...\n\nVaqtingiz va yordamingiz uchun katta rahmat.\n\nHurmat bilan,\n[Ismingiz]",
+              plan: "Kunlik o'qish rejasi:\n• 08:30 - 09:30: Kartochkalar bilan takrorlash\n• 10:00 - 11:30: Asosiy darslik / ma'ruza o'qish\n• 15:00 - 16:00: Test yechish va xatolar tahlili\n• 19:00 - 19:30: Tezkor takrorlash"
+            }
+          },
+          tasks: {
+            heading: "Kunlik Vazifalar va Eslatmalar",
+            sub: "Vazifa qo'shing yoki suhbatda yozing (masalan: 'Menga soat 19:00 da anatomiya takrorlashni eslat'). 📅 tugmasi orqali iPhone Kalendarga qo'shing.",
+            titlePh: "Vazifa yoki o'qish maqsadi...", addBtn: "+ Vazifa qo'shish",
+            fAll: "Barchasi", fActive: "Faol", fDone: "Bajarilgan",
+            empty: "Bu ro'yxatda vazifalar yo'q. Yuqoridan qo'shing yoki suhbatda yozing!", today: "Bugun",
+            cats: { Study: "📚 O'qish", Medical: "🩺 Tibbiyot", Personal: "🌿 Shaxsiy", Urgent: "⚡ Shoshilinch" }
+          },
+          vault: {
+            profHead: "Shaxsiy Profil", lblName: "Ismingiz", namePh: "masalan, Azizbek",
+            lblFocus: "O'qish / Sohangiz", focusPh: "masalan, 3-kurs Tibbiyot, Farmakologiya", saveProfBtn: "Profilni saqlash",
+            memHead: "Shaxsiy Xotira Bo'limi", memSub: "Faqat iPhone’ingizda saqlanadi. ORION javoblarni sizga moslashtirishda ishlatadi.",
+            memPh: "masalan, Qisqa punktli tushuntirishlarni yoqtiraman...", addMemBtn: "Xotiraga saqlash",
+            memSearchPh: "🔍 Xotiradan qidirish...",
+            memEmpty: "Xotira bo'sh. Suhbatda 'Eslab qol...' deb yozing yoki yuqoridan qo'shing.",
+            memCats: { Preference: "Odat/Afzallik", Medical: "Tibbiyot", Personal: "Shaxsiy" },
+            privHead: "🔒 Xavfsizlik, Zaxira va Telegram",
+            privSub: "100% lokal saqlash. PIN qo'ying yoki kelajakda Telegram botga ulash uchun JSON nusxa yuklab oling.",
+            pinPh: "4–6 xonali PIN qo'ying", setPinBtn: "PIN saqlash", exportBtn: "⬇ JSON Eksport", importBtn: "⬆ JSON Tiklash",
+            clearChatBtn: "Suhbatni tozalash", wipeBtn: "Hammasini o'chirish"
+          },
+          toasts: {
+            saved: "Qurilmangizga saqlandi", copied: "Buferga nusxalandi", copyManual: "Matnni qo'lda belgilab nusxalang",
+            enterText: "Avval matn kiriting", enterTask: "Vazifa nomini kiriting", enterMem: "Eslab qolish uchun matn kiriting",
+            enterFc: "Savol va javobni kiriting", fcSaved: "Kartochka saqlandi!", fcUpdated: "Kartochka yangilandi!",
+            fcDeleted: "Kartochka o'chirildi", pinSet: "PIN himoya yoqildi", pinRemoved: "PIN himoya o'chirildi",
+            pinInvalid: "PIN 4–6 ta raqam bo'lishi kerak", backupExported: "JSON zaxira yuklandi", backupRestored: "Zaxira tiklandi!",
+            backupInvalid: "Noto'g'ri zaxira fayli", chatCleared: "Suhbat tozalandi", allErased: "Barcha shaxsiy ma'lumotlar o'chirildi",
+            icsReady: "Kalendar fayli (.ics) tayyor", reminderPrefix: "⏰ Eslatma:",
+            wipeConfirm: "ORION AI dagi barcha suhbatlar, vazifalar, kartochkalar va xotiralar o'chirilsinmi?"
+          }
+        },
+        ru: {
+          tabs: { chat: "Чат", study: "Медицина", docs: "Документы", tasks: "Задачи", vault: "Память" },
+          status: "Офлайн-режим • Приватно",
+          placeholder: "Спросите ORION о чём угодно...",
+          you: "Вы",
+          welcome: "Здравствуйте! Я **ORION AI**, ваш личный ассистент.\nЯ работаю на **узбекском, русском, турецком и английском** языках и храню все данные только на этом устройстве.\n\nПопробуйте:\n• `Объясни бета-блокаторы` → затем напишите `подробнее`\n• `Запомни: я люблю краткие тезисы`\n• `Напомни повторить кардиологию в 19:00`\n• `Найди: Сахарный диабет`",
+          chips: [
+            { label: "🩺 Бета-блокаторы", prompt: "Объясни бета-блокаторы понятно" },
+            { label: "🧠 Запомни", prompt: "Запомни: я предпочитаю структурированные ответы списком" },
+            { label: "📅 Напоминание", prompt: "Напомни повторить кардиологию в 19:00" },
+            { label: "🔍 Поиск", prompt: "Найди: Инфаркт миокарда" },
+            { label: "🧠 Моя память", prompt: "Что ты помнишь обо мне?" }
+          ],
+          lock: { prompt: "Введите PIN-код для входа", wrong: "Неверный PIN-код. Попробуйте снова.", unlockBtn: "Открыть" },
+          study: {
+            segFlash: "Карточки", segQuiz: "Тест", segCalc: "Калькуляторы",
+            fcTitle: "Активное повторение", fcHintFront: "Нажмите, чтобы увидеть ответ", fcHintBack: "Ответ показан — нажмите для вопроса",
+            fcPrev: "← Назад", fcNext: "Далее →", fcMaster: "✓ Выучено", fcUnmaster: "↺ Снять",
+            fcMasteredTag: "ВЫУЧЕНО", fcEmpty: "Карточек пока нет.", fcRestore: "↺ Восстановить стандартные",
+            fcAddHead: "+ Добавить карточку", fcEditHead: "✏️ Редактировать карточку",
+            fcCatPh: "Предмет (напр., Фармакология)", fcQPh: "Вопрос / Клиническая задача", fcAPh: "Краткий ответ и заметка",
+            fcSaveBtn: "Сохранить", fcUpdateBtn: "Обновить", fcCancelBtn: "Отмена",
+            quizHead: "Медицинский тест", quizScore: "Счёт", quizNext: "Следующий вопрос →",
+            quizFinish: "Показать результат", quizDoneTitle: "Тест завершён!",
+            quizDoneMsgHigh: "Отличное клиническое мышление! Закрепляйте карточками.",
+            quizDoneMsgMid: "Хорошая попытка! Повторите объяснения к ошибкам и пройдите снова.",
+            quizRestart: "↺ Пройти заново", quizCorrect: "✅ Верно! ", quizWrong: "❌ Разбор: ",
+            calcHead: "📊 Клинические калькуляторы", calcBtn: "Расчёт",
+            bmiLabel: "ИМТ (Индекс массы тела)", bmiWPh: "Вес (кг)", bmiHPh: "Рост (см)",
+            bmiErr: "Введите корректный вес (10–400 кг) и рост (40–260 см).",
+            bmiMeterWarn: "Укажите рост в сантиметрах (например, 175), а не в метрах.",
+            bmiCats: ["Дефицит массы", "Норма", "Избыточная масса", "Ожирение"],
+            mapLabel: "Среднее АД (САДср = [САД + 2×ДАД] / 3)", mapSbpPh: "САД (мм рт.ст.)", mapDbpPh: "ДАД (мм рт.ст.)",
+            mapErr: "Введите корректное САД (40–300) и ДАД (20–200).",
+            mapOrderErr: "Систолическое давление (САД) должно быть больше диастолического (ДАД).",
+            mapLow: "Низкое (<65 — риск гипоперфузии органов)", mapHigh: "Повышенное (>100)", mapNorm: "Норма (70–100 мм рт.ст.)",
+            caLabel: "Скорректированный кальций (Ca + 0.8 × [4.0 − Альбумин])", caPh: "Ca (мг/дл)", albPh: "Альбумин (г/дл)",
+            caErr: "Введите корректный кальций (2–20) и альбумин (0.5–7.0).",
+            caNormNote: "Норма: 8.5–10.5 мг/дл",
+            mnemHead: "💡 Полезные медицинские мнемоники",
+            mnemonics: [
+              { title: "BEAM — Кардиоселективные β1-блокаторы", desc: "Бисопролол, Эсмолол, Атенолол, Метопролол" },
+              { title: "MUDPILES — Метаболический ацидоз с высоким АП", desc: "Метанол, Уремия, ДКА, Пропиленгликоль, Изониазид/Железо, Лактацидоз, Этиленгликоль, Салицилаты" },
+              { title: "CRAB — Признаки множественной миеломы", desc: "ГиперКальциемия, Почечная (Renal) недостаточность, Анемия, Поражение костей (Bone)" },
+              { title: "MONA — Первая помощь при ОКС", desc: "Морфин (при болях), Кислород (если SpO2 <90%), Нитраты, Аспирин" }
+            ]
+          },
+          docs: {
+            heading: "Студия документов",
+            sub: "Редактируйте, сокращайте и переводите тексты локально на iPhone — без интернета и платных API.",
+            inputPh: "Вставьте текст, конспект или черновик письма...",
+            tplDefault: "Выбрать шаблон...", tplSoap: "🩺 Клиническая запись SOAP", tplStudy: "📚 Конспект темы",
+            tplEmail: "✉️ Деловое письмо", tplPlan: "📅 План учёбы на день",
+            btnSum: "Сократить", btnPol: "Улучшить", btnTr: "Перевести",
+            btnCopy: "📋 Копировать", btnToChat: "💬 Спросить ORION",
+            words: "слов", chars: "знаков", minRead: "мин чтения", glossMatches: "Совпадений по глоссарию",
+            templates: {
+              soap: "S (Субъективно): Жалобы, начало, длительность, сопутствующие симптомы.\nO (Объективно): Витальные показатели (АД, ЧСС, ЧДД, SpO2, Т°), статус.\nA (Оценка): Предварительный и дифференциальный диагноз.\nP (План): Обследование, терапия, рекомендации и контроль.",
+              study: "Тема:\n1. Определение:\n2. Патофизиология / Механизм:\n3. Основные симптомы:\n4. Терапия первой линии:\n5. Важный факт для экзамена:",
+              email: "Тема: Запрос по [Тема]\n\nУважаемый профессор / доктор,\n\nОбращаюсь к Вам с вопросом относительно...\n\nЗаранее благодарю за внимание и помощь.\n\nС уважением,\n[Ваше имя]",
+              plan: "План занятий на день:\n• 08:30 - 09:30: Карточки (активное повторение)\n• 10:00 - 11:30: Изучение основной главы\n• 15:00 - 16:00: Решение тестов и разбор ошибок\n• 19:00 - 19:30: Быстрое повторение"
+            }
+          },
+          tasks: {
+            heading: "Задачи и напоминания",
+            sub: "Добавляйте планы ниже или в чате (напр.: «Напомни повторить анатомию в 19:00»). Нажмите 📅 для экспорта в Календарь iPhone.",
+            titlePh: "Задача или цель учёбы...", addBtn: "+ Добавить задачу",
+            fAll: "Все", fActive: "Активные", fDone: "Готово",
+            empty: "Задач нет. Добавьте выше или напишите в чате!", today: "Сегодня",
+            cats: { Study: "📚 Учёба", Medical: "🩺 Медицина", Personal: "🌿 Личное", Urgent: "⚡ Срочно" }
+          },
+          vault: {
+            profHead: "Личный профиль", lblName: "Ваше имя", namePh: "например, Азизбек",
+            lblFocus: "Направление учёбы/работы", focusPh: "например, 3 курс медицины, фармакология", saveProfBtn: "Сохранить профиль",
+            memHead: "Личная память", memSub: "Хранится на вашем iPhone. ORION учитывает эти факты при ответах.",
+            memPh: "например, Предпочитаю краткие конспекты...", addMemBtn: "Сохранить в память",
+            memSearchPh: "🔍 Поиск по памяти...",
+            memEmpty: "Память пуста. Напишите в чате «Запомни...» или добавьте выше.",
+            memCats: { Preference: "Предпочтение", Medical: "Медицина", Personal: "Личное" },
+            privHead: "🔒 Приватность, резерв и Telegram",
+            privSub: "100% локальное хранение. Установите PIN или экспортируйте JSON для будущей связки с Telegram-ботом.",
+            pinPh: "PIN из 4–6 цифр", setPinBtn: "Задать PIN", exportBtn: "⬇ Экспорт JSON", importBtn: "⬆ Импорт JSON",
+            clearChatBtn: "Очистить чат", wipeBtn: "Удалить все данные"
+          },
+          toasts: {
+            saved: "Сохранено на устройстве", copied: "Скопировано в буфер", copyManual: "Скопируйте текст вручную",
+            enterText: "Сначала введите текст", enterTask: "Введите название задачи", enterMem: "Введите факт для запоминания",
+            enterFc: "Заполните вопрос и ответ", fcSaved: "Карточка сохранена!", fcUpdated: "Карточка обновлена!",
+            fcDeleted: "Карточка удалена", pinSet: "PIN-защита включена", pinRemoved: "PIN-защита отключена",
+            pinInvalid: "PIN должен содержать 4–6 цифр", backupExported: "Резервная копия JSON скачана", backupRestored: "Данные восстановлены!",
+            backupInvalid: "Неверный файл копии", chatCleared: "Чат очищен", allErased: "Все данные удалены",
+            icsReady: "Событие календаря (.ics) готово", reminderPrefix: "⏰ Напоминание:",
+            wipeConfirm: "Удалить все чаты, задачи, карточки и память ORION AI с этого устройства?"
+          }
+        },
+        tr: {
+          tabs: { chat: "Sohbet", study: "Tıp Çalış", docs: "Belgeler", tasks: "Görevler", vault: "Kasa" },
+          status: "Çevrimdışı Hazır • Gizli",
+          placeholder: "ORION'a istediğini sor...",
+          you: "Siz",
+          welcome: "Merhaba! Ben **ORION AI**, kişisel asistanınızım.\n**Özbekçe, Rusça, Türkçe ve İngilizce** dillerinde çalışırım ve tüm verilerinizi cihazınızda saklarım.\n\nDeneyin:\n• `Beta blokerleri açıkla` → ardından `daha detaylı` yazın\n• `Hatırla: Kısa madde işaretli notları severim`\n• `Saat 19:00'da kardiyoloji tekrarını bana hatırlat`\n• `Araştır: Diyabet`",
+          chips: [
+            { label: "🩺 Beta Blokerler", prompt: "Beta blokerleri net açıkla" },
+            { label: "🧠 Bunu Hatırla", prompt: "Hatırla: Kısa tıbbi özetleri tercih ederim" },
+            { label: "📅 Hatırlatıcı", prompt: "Saat 19:00'da kardiyoloji tekrarını bana hatırlat" },
+            { label: "🔍 Araştır", prompt: "Araştır: Miyokard enfarktüsü" },
+            { label: "🧠 Neleri hatırlıyorsun?", prompt: "Hakkımda neleri hatırlıyorsun?" }
+          ],
+          lock: { prompt: "Kilidi açmak için PIN kodunuzu girin", wrong: "Hatalı PIN. Tekrar deneyin.", unlockBtn: "Kilidi Aç" },
+          study: {
+            segFlash: "Bilgi Kartı", segQuiz: "Klinik Test", segCalc: "Hesaplayıcı",
+            fcTitle: "Aktif Tekrar Destesi", fcHintFront: "Cevabı görmek için dokunun", fcHintBack: "Cevap gösterildi — soru için dokunun",
+            fcPrev: "← Önceki", fcNext: "Sonraki →", fcMaster: "✓ Öğrenildi", fcUnmaster: "↺ Kaldır",
+            fcMasteredTag: "ÖĞRENİLDİ", fcEmpty: "Deste boş.", fcRestore: "↺ Varsayılan Kartları Yükle",
+            fcAddHead: "+ Özel Kart Ekle", fcEditHead: "✏️ Kartı Düzenle",
+            fcCatPh: "Konu (örn., Farmakoloji)", fcQPh: "Soru / Klinik İpucu", fcAPh: "Özet Cevap ve Klinik Not",
+            fcSaveBtn: "Kaydet", fcUpdateBtn: "Güncelle", fcCancelBtn: "İptal",
+            quizHead: "Tıbbi Pratik Testi", quizScore: "Skor", quizNext: "Sonraki Soru →",
+            quizFinish: "Sonucu Gör", quizDoneTitle: "Test Tamamlandı!",
+            quizDoneMsgHigh: "Harika klinik akıl yürütme! Bilgi kartlarıyla pekiştirmeye devam edin.",
+            quizDoneMsgMid: "İyi deneme! Kaçırdığınız açıklamaları gözden geçirip tekrar deneyin.",
+            quizRestart: "↺ Testi Yeniden Başlat", quizCorrect: "✅ Doğru! ", quizWrong: "❌ Açıklama: ",
+            calcHead: "📊 Klinik Hesaplayıcılar", calcBtn: "Hesapla",
+            bmiLabel: "VKİ — Vücut Kitle İndeksi (BMI)", bmiWPh: "Kilo (kg)", bmiHPh: "Boy (cm)",
+            bmiErr: "Geçerli kilo (10–400 kg) ve boy (40–260 cm) girin.",
+            bmiMeterWarn: "Boyu metre değil santimetre cinsinden girin (örn. 175).",
+            bmiCats: ["Zayıf", "Normal", "Fazla Kilolu", "Obez"],
+            mapLabel: "Ortalama Arter Basıncı (OAB = [SKB + 2×DKB] / 3)", mapSbpPh: "SKB (mmHg)", mapDbpPh: "DKB (mmHg)",
+            mapErr: "Geçerli SKB (40–300) ve DKB (20–200) mmHg girin.",
+            mapOrderErr: "Sistolik basınç (SKB), Diyastolik basınçtan (DKB) büyük olmalıdır.",
+            mapLow: "Düşük (<65 mmHg — organ hipoperfüzyon riski)", mapHigh: "Yüksek (>100 mmHg)", mapNorm: "Normal (70–100 mmHg)",
+            caLabel: "Düzeltilmiş Kalsiyum (Ca + 0.8 × [4.0 − Albümin])", caPh: "Ca (mg/dL)", albPh: "Albümin (g/dL)",
+            caErr: "Geçerli Kalsiyum (2–20) ve Albümin (0.5–7.0) girin.",
+            caNormNote: "Normal aralık: 8.5–10.5 mg/dL",
+            mnemHead: "💡 Önemli Tıbbi Mnemonikler",
+            mnemonics: [
+              { title: "BEAM — β1 Kardiyoselektif Blokerler", desc: "Bisoprolol, Esmolol, Atenolol, Metoprolol" },
+              { title: "MUDPILES — Yüksek Anyon Açıklı Metabolik Asidoz", desc: "Metanol, Üremi, DKA, Propilen glikol, İzoniazid/Demir, Laktik asidoz, Etilen glikol, Salisilatlar" },
+              { title: "CRAB — Multipl Miyelom Bulguları", desc: "HiperKalsemi, Böbrek (Renal) yetmezliği, Anemi, Kemik (Bone) lezyonları" },
+              { title: "MONA — AKS İlk Yaklaşım", desc: "Morfin (gerekirse), Oksijen (SpO2 <%90), Nitratlar, Aspirin" }
+            ]
+          },
+          docs: {
+            heading: "Belge ve Yazım Stüdyosu",
+            sub: "Metinleri internet veya ücretli API olmadan doğrudan iPhone'unuzda özetleyin, düzenleyin veya çevirin.",
+            inputPh: "Metni, ders notunu veya e-posta taslağını buraya yazın...",
+            tplDefault: "Şablon Ekle...", tplSoap: "🩺 SOAP Klinik Not", tplStudy: "📚 Ders Özeti Şablonu",
+            tplEmail: "✉️ Resmi Akademik E-posta", tplPlan: "📅 Günlük Çalışma Planı",
+            btnSum: "Özetle", btnPol: "Düzenle", btnTr: "Çevir",
+            btnCopy: "📋 Kopyala", btnToChat: "💬 ORION'a Sor",
+            words: "kelime", chars: "karakter", minRead: "dk okuma", glossMatches: "Sözlük eşleşmesi",
+            templates: {
+              soap: "S (Subjektif): Ana şikayet, başlangıç, süre, eşlik eden bulgular.\nO (Objektif): Vital bulgular (TA, Nb, SS, SpO2, Ateş), fizik muayene.\nA (Değerlendirme): Ön tanı ve ayırıcı tanı.\nP (Plan): Tetkikler, tedavi, hasta bilgilendirme ve takip.",
+              study: "Konu:\n1. Temel Tanım:\n2. Fizyopatoloji / Mekanizma:\n3. Ana Klinik Bulgular:\n4. İlk Basamak Tedavi:\n5. Sınav İpucu:",
+              email: "Konu: [Konu] Hakkında Bilgi Talebi\n\nSayın Hocam / Doktorum,\n\nUmarım iyisinizdir. Size şu konuda danışmak için yazıyorum...\n\nVaktiniz ve desteğiniz için teşekkür ederim.\n\nSaygılarımla,\n[Adınız]",
+              plan: "Günlük Çalışma Planı:\n• 08:30 - 09:30: Bilgi Kartları ile Aktif Tekrar\n• 10:00 - 11:30: Ana Konu / Kitap Okuma\n• 15:00 - 16:00: Soru Çözümü ve Hata Analizi\n• 19:00 - 19:30: Hızlı Tekrar"
+            }
+          },
+          tasks: {
+            heading: "Günlük Görevler ve Hatırlatıcılar",
+            sub: "Aşağıdan ekleyin veya sohbette yazın (örn. 'Saat 19:00'da anatomi çalışmayı bana hatırlat'). iPhone Takvime aktarmak için 📅 dokunun.",
+            titlePh: "Görev veya çalışma hedefi...", addBtn: "+ Görev Ekle",
+            fAll: "Tümü", fActive: "Aktif", fDone: "Tamamlandı",
+            empty: "Bu görünümde görev yok. Yukarıdan ekleyin veya sohbette yazın!", today: "Bugün",
+            cats: { Study: "📚 Ders", Medical: "🩺 Tıp", Personal: "🌿 Kişisel", Urgent: "⚡ Acil" }
+          },
+          vault: {
+            profHead: "Kişisel Profil", lblName: "Adınız", namePh: "örn., Azizbek",
+            lblFocus: "Çalışma / Alanınız", focusPh: "örn., Tıp 3. Sınıf, Farmakoloji", saveProfBtn: "Profili Kaydet",
+            memHead: "Kişisel Hafıza Kasası", memSub: "Yalnızca iPhone'unuzda saklanır. ORION yanıtları kişiselleştirmek için kullanır.",
+            memPh: "örn., Kısa maddeli özetleri tercih ederim...", addMemBtn: "Hafızaya Kaydet",
+            memSearchPh: "🔍 Kayıtlı bilgilerde ara...",
+            memEmpty: "Kayıtlı bilgi yok. Sohbette 'Hatırla...' yazın veya yukarıdan ekleyin.",
+            memCats: { Preference: "Tercih", Medical: "Tıp", Personal: "Kişisel" },
+            privHead: "🔒 Gizlilik, Yedekleme ve Telegram",
+            privSub: "%100 yerel depolama. PIN kilidi koyun veya gelecekteki Telegram bot entegrasyonu için JSON yedeği alın.",
+            pinPh: "4–6 haneli PIN belirle", setPinBtn: "PIN Ayarla", exportBtn: "⬇ JSON Dışa Aktar", importBtn: "⬆ JSON İçe Aktar",
+            clearChatBtn: "Sohbeti Temizle", wipeBtn: "Tüm Verileri Sil"
+          },
+          toasts: {
+            saved: "Cihazınıza kaydedildi", copied: "Panoya kopyalandı", copyManual: "Metni manuel kopyalayın",
+            enterText: "Önce metin girin", enterTask: "Görev başlığı girin", enterMem: "Hatırlanacak bilgi girin",
+            enterFc: "Soru ve cevabı girin", fcSaved: "Kart kaydedildi!", fcUpdated: "Kart güncellendi!",
+            fcDeleted: "Kart silindi", pinSet: "PIN koruması açıldı", pinRemoved: "PIN koruması kaldırıldı",
+            pinInvalid: "PIN 4–6 rakam olmalıdır", backupExported: "JSON yedeği indirildi", backupRestored: "Yedek geri yüklendi!",
+            backupInvalid: "Geçersiz yedek dosyası", chatCleared: "Sohbet temizlendi", allErased: "Tüm veriler silindi",
+            icsReady: "Takvim dosyası (.ics) hazır", reminderPrefix: "⏰ Hatırlatıcı:",
+            wipeConfirm: "Bu cihazdaki tüm ORION AI sohbetleri, görevleri, kartları ve hafızası silinsin mi?"
+          }
+        }
+      };
+
+      /* ---------------------------------------------------------------
+       * 2. MULTILINGUAL MEDICAL KNOWLEDGE, FLASHCARDS & QUIZ
+       * --------------------------------------------------------------- */
+      const MED_KNOWLEDGE = [
+        {
+          id: "beta",
+          keys: ["beta", "blokator", "блокатор", "bloker", "metoprolol", "propranolol", "atenolol", "bisoprolol"],
+          en: "**🩺 Beta-Blockers (β-Adrenergic Antagonists)**\n• **Mechanism:** Block β1 (heart: ↓ HR, ↓ contractility, ↓ renin) and/or β2 (bronchi/vessels) receptors.\n• **Cardioselective (β1):** Bisoprolol, Esmolol, Atenolol, Metoprolol (*BEAM*).\n• **Non-selective:** Propranolol, Nadolol, Carvedilol (also blocks α1).\n• **Pearl:** Never stop abruptly (rebound tachycardia/angina).",
+          uz: "**🩺 Beta-blokatorlar (β-adrenoblokatorlar)**\n• **Ta'sir mexanizmi:** β1 (yurak: puls va qisqarish kuchini pasaytiradi) hamda β2 (bronx/tomir) retseptorlarini bloklaydi.\n• **Kardioselektiv (β1):** Bisoprolol, Esmolol, Atenolol, Metoprolol (*BEAM*).\n• **Noselektiv:** Propranolol, Karvedilol (α1 ni ham bloklaydi).\n• **Muhim:** Birdan to'xtatib bo'lmaydi (rikoshet taxikardiya xavfi).",
+          ru: "**🩺 Бета-блокаторы**\n• **Механизм:** Блокируют β1-рецепторы сердца (снижают ЧСС, сократимость и ренин) и/или β2-рецепторы.\n• **Кардиоселективные (β1):** Бисопролол, Эсмолол, Атенолол, Метопролол (*BEAM*).\n• **Неселективные:** Пропранолол, Карведилол (+ α1-блокада).\n• **Важно:** Отменять постепенно из-за синдрома отмены.",
+          tr: "**🩺 Beta Blokerler**\n• **Mekanizma:** β1 (kalp hızı, kontraktilite ve renin azalır) ve/veya β2 reseptörlerini bloke eder.\n• **Kardiyoselektif (β1):** Bisoprolol, Esmolol, Atenolol, Metoprolol (*BEAM*).\n• **Non-selektif:** Propranolol, Karvedilol (ek α1 blokajı).\n• **İpucu:** Ani kesilmemelidir (rebound taşikardi riski).",
+          deep: {
+            en: "**🔬 Deep Dive — Beta-Blockers:**\n• **Contraindications:** Severe bradycardia, 2nd/3rd-degree AV block, decompensated cardiogenic shock, severe asthma (avoid non-selective).\n• **HFrEF Mortality Benefit:** Only **Bisoprolol, Carvedilol, Metoprolol succinate**.\n• **Overdose Antidote:** IV **Glucagon** (raises cAMP independently of β-receptors).",
+            uz: "**🔬 Batafsil — Beta-blokatorlar:**\n• **Qarshi ko'rsatmalar:** Og'ir bradikardiya, II–III darajali AV-blokada, kardiogen shok, og'ir bronxial astma.\n• **Yurak yetishmovchiligida o'limni kamaytiradiganlar:** Faqat **Bisoprolol, Karvedilol, Metoprolol suksinat**.\n• **Doza oshganda antidot:** Vena ichiga **Glyukagon**.",
+            ru: "**🔬 Подробнее — Бета-блокаторы:**\n• **Противопоказания:** Выраженная брадикардия, АВ-блокада II–III ст., кардиогенный шок, тяжёлая астма.\n• **При ХСН (снижают смертность):** только **Бисопролол, Карведилол, Метопролол сукцинат**.\n• **Антидот при передозировке:** в/в **Глюкагон**.",
+            tr: "**🔬 Detay — Beta Blokerler:**\n• **Kontrendikasyonlar:** Ciddi bradikardi, 2./3. derece AV blok, kardiyojenik şok, ağır astım.\n• **KY'de Mortalite Azaltanlar:** Yalnızca **Bisoprolol, Karvedilol, Metoprolol süksinat**.\n• **Doz Aşımı Antidotu:** IV **Glukagon**."
+          }
+        },
+        {
+          id: "diabetes",
+          keys: ["diabet", "диабет", "diyabet", "insulin", "инсулин", "qandli", "metformin"],
+          en: "**🩺 Diabetes Mellitus — Overview**\n• **Type 1:** Autoimmune β-cell destruction → absolute insulin lack; **DKA** risk.\n• **Type 2:** Insulin resistance; 1st-line: Lifestyle + **Metformin**.\n• **Cardiorenal Protection:** SGLT2 inhibitors & GLP-1 agonists.\n• **Diagnosis:** HbA1c ≥ 6.5%, Fasting glucose ≥ 126 mg/dL (7.0 mmol/L).",
+          uz: "**🩺 Qandli Diabet — Umumiy Ma'lumot**\n• **1-tip:** β-hujayralarning autoimmun yemirilishi → insulin mutlaq yetishmaydi (**DKA** xavfi).\n• **2-tip:** Insulin rezistentlik; 1-qator: **Metformin**.\n• **Yurak-buyrak himoyasi:** SGLT2 ingibitorlari va GLP-1 agonistlari.\n• **Diagnostika:** HbA1c ≥ 6.5%, och qoringa glyukoza ≥ 7.0 mmol/L.",
+          ru: "**🩺 Сахарный диабет — Обзор**\n• **1 тип:** Аутоиммунная гибель β-клеток → дефицит инсулина (риск **ДКА**).\n• **2 тип:** Инсулинорезистентность; 1-я линия: **Метформин**.\n• **Защита сердца/почек:** ингибиторы SGLT2 и агонисты GLP-1.\n• **Критерии:** HbA1c ≥ 6.5%, натощак ≥ 7.0 ммоль/л.",
+          tr: "**🩺 Diabetes Mellitus — Özet**\n• **Tip 1:** Otoimmün β-hücre yıkımı → mutlak insülin eksikliği (**DKA** riski).\n• **Tip 2:** İnsülin direnci; ilk basamak: **Metformin**.\n• **Kardiyorenal Koruma:** SGLT2 inhibitörleri ve GLP-1 agonistleri.\n• **Tanı:** HbA1c ≥ %6.5, açlık glukozu ≥ 126 mg/dL.",
+          deep: {
+            en: "**🔬 Deep Dive — Diabetes & Emergencies:**\n• **DKA Treatment:** 1) IV 0.9% Normal Saline first → 2) Check K+ (>3.3 mEq/L before insulin) → 3) IV Regular Insulin.\n• **Metformin Precaution:** Hold if eGFR < 30 mL/min or before IV contrast in renal impairment.",
+            uz: "**🔬 Batafsil — Diabet va Shoshilinch holatlar:**\n• **DKA davosi:** 1) Avval 0.9% NaCl infuziyasi → 2) Kaliyni tekshirish (insulindan oldin K+ > 3.3) → 3) Vena ichiga oddiy insulin.\n• **Metformin:** eGFR < 30 bo'lsa to'xtatiladi (laktatatsidoz xavfi).",
+            ru: "**🔬 Подробнее — Диабет и ДКА:**\n• **Лечение ДКА:** 1) Регидратация 0.9% NaCl → 2) Проверка K+ (>3.3 до инсулина) → 3) Инфузия инсулина.\n• **Метформин:** противопоказан при СКФ < 30 мл/мин.",
+            tr: "**🔬 Detay — Diyabet ve DKA:**\n• **DKA Tedavisi:** 1) Önce IV %0.9 NaCl → 2) Potasyumu kontrol et (>3.3) → 3) IV Regüler İnsülin.\n• **Metformin:** eGFR < 30 mL/dk ise kesilir."
+          }
+        },
+        {
+          id: "heart",
+          keys: ["heart", "yurak", "сердце", "kalp", "coronar", "myocard", "miokard", "миокард", "ekg", "ecg", "infarkt"],
+          en: "**🩺 Coronary Circulation & Cardiac Physiology**\n• **Left Main** → **LAD** (anterior LV & 2/3 septum) + **LCx** (lateral LV).\n• **RCA** → RV, SA/AV nodes, inferior LV.\n• **Cardiac Output:** `CO = HR × SV`.\n• **Pearl:** Left ventricle myocardium is perfused mainly during **diastole**.",
+          uz: "**🩺 Yurak Qon Aylanishi va Fiziologiyasi**\n• **Chap toj arteriya:** **LAD** (chap qorincha old devori) va **LCx**.\n• **O'ng toj arteriya (RCA):** O'ng qorincha, SA/AV tugunlar, pastki devor.\n• **Yurak minutlik hajmi:** `CO = HR × SV`.\n• **Muhim:** Chap qorincha miokardi asosan **diastola** davrida qon bilan ta'minlanadi.",
+          ru: "**🩺 Коронарное кровоснабжение и физиология**\n• **ЛКА** → **ПМЖВ (LAD)** (передняя стенка ЛЖ) + **ОВ (LCx)**.\n• **ПКА (RCA):** ПЖ, синусовый/АВ-узел, нижняя стенка.\n• **СВ:** `CO = ЧСС × УО`.\n• **Важно:** Миокард ЛЖ питается преимущественно в **диастолу**.",
+          tr: "**🩺 Koroner Dolaşım ve Kalp Fizyolojisi**\n• **Sol Ana** → **LAD** (LV ön duvar) + **LCx**.\n• **RCA:** Sağ ventrikül, SA/AV düğüm, inferior duvar.\n• **Debi:** `CO = KH × Atım Hacmi`.\n• **İpucu:** Sol ventrikül miyokardı esas olarak **diyastolde** kanlanır.",
+          deep: {
+            en: "**🔬 Deep Dive — ECG Localization in MI:**\n• **Anterior (LAD):** ST elevation in V1–V4.\n• **Lateral (LCx):** I, aVL, V5–V6.\n• **Inferior (RCA):** II, III, aVF (watch for bradycardia & avoid nitrates in RV infarct!).",
+            uz: "**🔬 Batafsil — Infarkt EKG lokalizatsiyasi:**\n• **Old devor (LAD):** V1–V4 da ST ko'tarilishi.\n• **Yon devor (LCx):** I, aVL, V5–V6.\n• **Pastki devor (RCA):** II, III, aVF (o'ng qorincha infarktida nitratlardan ehtiyot bo'ling!).",
+            ru: "**🔬 Подробнее — ЭКГ при ИМ:**\n• **Передний (LAD):** подъём ST в V1–V4.\n• **Боковой (LCx):** I, aVL, V5–V6.\n• **Нижний (RCA):** II, III, aVF (осторожно с нитратами при ИМ ПЖ!).",
+            tr: "**🔬 Detay — MI EKG Lokalizasyonu:**\n• **Anterior (LAD):** V1–V4 ST yükselmesi.\n• **Lateral (LCx):** I, aVL, V5–V6.\n• **İnferior (RCA):** II, III, aVF (RV infarktüsünde nitratlardan kaçının!)."
+          }
+        },
+        {
+          id: "antibiotic",
+          keys: ["antibiotic", "антибиотик", "antibiyotik", "antibiotik", "penicillin", "sepsis", "сепсис"],
+          en: "**🩺 Antibiotics Quick Classification**\n• **Cell Wall:** Penicillins, Cephalosporins, Carbapenems, Vancomycin.\n• **30S Ribosome:** Aminoglycosides, Tetracyclines (*AT 30*).\n• **50S Ribosome:** Macrolides, Clindamycin, Linezolid.\n• **DNA/Folate:** Fluoroquinolones, TMP-SMX.",
+          uz: "**🩺 Antibiotiklar Tasnifi**\n• **Hujayra devori:** Penitsillinlar, Sefalosporinlar, Karbapenemlar, Vankomitsin.\n• **30S ribosoma:** Aminoglikozidlar, Tetratsiklinlar.\n• **50S ribosoma:** Makrolidlar, Klindamitsin, Linezolid.\n• **DNK/Folat:** Ftorxinolonlar, Ko-trimoksazol.",
+          ru: "**🩺 Классификация антибиотиков**\n• **Клеточная стенка:** Пенициллины, Цефалоспорины, Карбапенемы, Ванкомицин.\n• **30S:** Аминогликозиды, Тетрациклины.\n• **50S:** Макролиды, Клиндамицин, Линезолид.\n• **ДНК/Фолаты:** Фторхинолоны, Ко-тримоксазол.",
+          tr: "**🩺 Antibiyotik Sınıflandırması**\n• **Hücre Duvarı:** Penisilinler, Sefalosporinler, Karbapenemler, Vankomisin.\n• **30S:** Aminoglikozitler, Tetrasiklinler.\n• **50S:** Makrolidler, Klindamisin, Linezolid.\n• **DNA/Folat:** Florokinolonlar, TMP-SMX.",
+          deep: {
+            en: "**🔬 Deep Dive — Key Side Effects:**\n• **Vancomycin:** Red man syndrome (infuse slowly), nephrotoxicity.\n• **Aminoglycosides:** Nephrotoxicity & ototoxicity.\n• **Fluoroquinolones:** Tendonitis/tendon rupture, QT prolongation.",
+            uz: "**🔬 Batafsil — Asosiy nojo'ya ta'sirlar:**\n• **Vankomitsin:** «Qizil odam» sindromi (sekin yuboring), nefrotoksiklik.\n• **Aminoglikozidlar:** Nefro- va ototoksiklik.\n• **Ftorxinolonlar:** Pay uzilishi (tendinit), QT uzayishi.",
+            ru: "**🔬 Подробнее — Побочные эффекты:**\n• **Ванкомицин:** синдром «красного человека», нефротоксичность.\n• **Аминогликозиды:** нефро- и ототоксичность.\n• **Фторхинолоны:** тендинит/разрыв сухожилий, удлинение QT.",
+            tr: "**🔬 Detay — Yan Etkiler:**\n• **Vankomisin:** Kırmızı adam sendromu (yavaş infüzyon), nefrotoksisite.\n• **Aminoglikozitler:** Nefro- ve ototoksisite.\n• **Florokinolonlar:** Tendon rüptürü, QT uzaması."
+          }
+        },
+        {
+          id: "stroke",
+          keys: ["stroke", "insult", "инсульт", "inme", "neuro", "неврол"],
+          en: "**🩺 Stroke (CVA) — Rapid Approach**\n• **First Step:** Non-contrast **Head CT** immediately to rule out hemorrhage.\n• **Ischemic (~85%):** IV Alteplase (<4.5 hrs) ± thrombectomy.\n• **FAST:** Face droop, Arm weakness, Speech, Time.",
+          uz: "**🩺 Insult — Tezkor Yordam**\n• **Birinchi qadam:** Darhol **kontrastsiz Bosh miya KT** (qon quyilishini istisno qilish uchun).\n• **Ishemik (~85%):** <4.5 soat ichida trombolizis ± trombektomiya.\n• **FAST:** Yuz, Qo'l, Nutq, Vaqt.",
+          ru: "**🩺 Инсульт — Алгоритм**\n• **Первый шаг:** Экстренная **бесконтрастная КТ головы**.\n• **Ишемический (~85%):** Тромболизис (<4.5 ч) ± тромбэктомия.\n• **FAST:** Лицо, Рука, Речь, Время.",
+          tr: "**🩺 İnme (SVO) — Acil Yaklaşım**\n• **İlk Adım:** Kanamayı dışlamak için acil **kontrastsız Beyin BT**.\n• **İskemik (~%85):** <4.5 saat içinde tromboliz ± trombektomi.\n• **FAST:** Yüz, Kol, Konuşma, Zaman.",
+          deep: {
+            en: "**🔬 Deep Dive — Blood Pressure in Stroke:**\n• **No tPA given:** Permissive hypertension (treat only if BP > 220/120 mmHg).\n• **Before tPA:** Lower BP gently to **< 185/110 mmHg**.",
+            uz: "**🔬 Batafsil — Insultda Qon Bosimi:**\n• **Trombolizis qilinmasa:** Bosimni birdan tushirmang (faqat >220/120 mmHg bo'lsa tushiriladi).\n• **Trombolizisdan oldin:** Qon bosimi **<185/110 mmHg** bo'lishi shart.",
+            ru: "**🔬 Подробнее — Давление при инсульте:**\n• **Без тромболизиса:** снижают только при АД > 220/120 мм рт.ст.\n• **Перед тромболизисом:** снизить АД до **< 185/110 мм рт.ст.**",
+            tr: "**🔬 Detay — İnmede Kan Basıncı:**\n• **tPA yoksa:** Sadece KB > 220/120 mmHg ise düşürülür.\n• **tPA öncesi:** KB **< 185/110 mmHg** olmalıdır."
+          }
+        }
+      ];
+
+      const DEFAULT_FLASHCARDS = [
+        {
+          id: "fc1", mastered: false,
+          i18n: {
+            en: { cat: "Cardiology", q: "When is the left ventricular myocardium primarily perfused?", a: "During DIASTOLE. Tachycardia shortens diastole and reduces myocardial perfusion." },
+            uz: { cat: "Kardiologiya", q: "Chap qorincha miokardi asosan yurak siklining qaysi davrida qon bilan ta'minlanadi?", a: "DIASTOLA davrida. Taxikardiya diastolani qisqartirib, miokard qon ta'minotini kamaytiradi." },
+            ru: { cat: "Кардиология", q: "В какую фазу сердечного цикла преимущественно кровоснабжается миокард ЛЖ?", a: "Во время ДИАСТОЛЫ. Тахикардия укорачивает диастолу и ухудшает перфузию миокарда." },
+            tr: { cat: "Kardiyoloji", q: "Sol ventrikül miyokardı esas olarak kalp döngüsünün hangi fazında kanlanır?", a: "DİYASTOL fazında. Taşikardi diyastolü kısaltarak miyokard perfüzyonunu azaltır." }
+          }
+        },
+        {
+          id: "fc2", mastered: false,
+          i18n: {
+            en: { cat: "Pharmacology", q: "Which Beta-Blockers are β1-selective (safer in mild asthma)?", a: "BEAM: Bisoprolol, Esmolol, Atenolol, Metoprolol." },
+            uz: { cat: "Farmakologiya", q: "Qaysi beta-blokatorlar β1-kardioselektiv hisoblanadi?", a: "BEAM: Bisoprolol, Esmolol, Atenolol, Metoprolol." },
+            ru: { cat: "Фармакология", q: "Какие бета-блокаторы являются β1-кардиоселективными?", a: "BEAM: Бисопролол, Эсмолол, Атенолол, Метопролол." },
+            tr: { cat: "Farmakoloji", q: "Hangi beta blokerler β1-kardiyoselektiftir?", a: "BEAM: Bisoprolol, Esmolol, Atenolol, Metoprolol." }
+          }
+        },
+        {
+          id: "fc3", mastered: false,
+          i18n: {
+            en: { cat: "Endocrinology", q: "First-line drug for Type 2 Diabetes & its main mechanism?", a: "Metformin — decreases hepatic gluconeogenesis and improves insulin sensitivity." },
+            uz: { cat: "Endokrinologiya", q: "2-tip qandli diabetda birinchi qator dori va uning ta'sir mexanizmi?", a: "Metformin — jigarda glyukoneogenezni kamaytiradi va insulinga sezgirlikni oshiradi." },
+            ru: { cat: "Эндокринология", q: "Препарат первой линии при СД 2 типа и его главный механизм?", a: "Метформин — подавляет глюконеогенез в печени и повышает чувствительность к инсулину." },
+            tr: { cat: "Endokrinoloji", q: "Tip 2 Diyabette ilk basamak ilaç ve ana mekanizması nedir?", a: "Metformin — hepatik glukoneogenezi azaltır ve insülin duyarlılığını artırır." }
+          }
+        },
+        {
+          id: "fc4", mastered: false,
+          i18n: {
+            en: { cat: "Neurology", q: "First imaging test in suspected acute stroke?", a: "Non-contrast Head CT — to rule out intracranial hemorrhage before thrombolysis." },
+            uz: { cat: "Nevrologiya", q: "O'tkir insult gumon qilinganda birinchi navbatda qaysi tekshiruv o'tkaziladi?", a: "Kontrastsiz Bosh miya KT — trombolizisdan oldin qon quyilishini istisno qilish uchun." },
+            ru: { cat: "Неврология", q: "Первое исследование при подозрении на острый инсульт?", a: "Бесконтрастная КТ головы — для исключения кровоизлияния перед тромболизисом." },
+            tr: { cat: "Nöroloji", q: "Akut inme şüphesinde ilk istenen görüntüleme yöntemi nedir?", a: "Kontrastsız Beyin BT — tromboliz öncesi kanamayı dışlamak için." }
+          }
+        },
+        {
+          id: "fc5", mastered: false,
+          i18n: {
+            en: { cat: "Nephrology", q: "Formula for Mean Arterial Pressure (MAP) & normal target?", a: "MAP = (SBP + 2 × DBP) / 3. Normal ~70–100 mmHg; ≥65 mmHg needed to perfuse vital organs." },
+            uz: { cat: "Nefrologiya", q: "O'rtacha arterial bosim (MAP) formulasi va maqsadli ko'rsatkichi?", a: "MAP = (SAB + 2 × DAB) / 3. Me'yor 70–100 mmHg; muhim a'zolar uchun ≥65 mmHg zarur." },
+            ru: { cat: "Нефрология", q: "Формула среднего АД (MAP) и целевой минимум для перфузии органов?", a: "MAP = (САД + 2 × ДАД) / 3. Норма 70–100 мм рт.ст.; для органов нужно ≥65 мм рт.ст." },
+            tr: { cat: "Nefroloji", q: "Ortalama Arter Basıncı (OAB) formülü ve hedef değeri nedir?", a: "OAB = (SKB + 2 × DKB) / 3. Normali 70–100 mmHg; organ perfüzyonu için ≥65 mmHg gerekir." }
+          }
+        }
+      ];
+
+      const QUIZ_DATA = [
+        {
+          correct: 0,
+          en: { q: "A 62-year-old with acute chest pain arrives in the ER. What is the priority test within 10 minutes?", opts: ["12-lead ECG", "Echocardiogram", "Coronary Angiography", "Chest MRI"], rationale: "12-lead ECG within 10 minutes rapidly detects STEMI to start reperfusion." },
+          uz: { q: "62 yoshli bemor ko'krak qafasidagi o'tkir og'riq bilan keldi. 10 daqiqa ichida birinchi ustuvor tekshiruv?", opts: ["12 kanalli EKG", "Exokardiografiya", "Koronarografiya", "Ko'krak MRT"], rationale: "10 daqiqa ichida EKG olish STEMI ni darhol aniqlab, reperfuziyani boshlash imkonini beradi." },
+          ru: { q: "Пациент 62 лет с острой болью в груди поступил в приёмный покой. Приоритетный тест в первые 10 минут?", opts: ["ЭКГ в 12 отведениях", "ЭхоКГ", "Коронарография", "МРТ грудной клетки"], rationale: "ЭКГ в первые 10 минут выявляет ИМпST (STEMI) для экстренной реперфузии." },
+          tr: { q: "Akut göğüs ağrısı ile gelen 62 yaşındaki hastada ilk 10 dakikada öncelikli test nedir?", opts: ["12 derivasyonlu EKG", "Ekokardiyografi", "Koroner Anjiyografi", "Toraks MR"], rationale: "İlk 10 dakikada çekilen 12 derivasyonlu EKG, STEMI tanısını hızla koyar." }
+        },
+        {
+          correct: 1,
+          en: { q: "Which drug reduces hepatic gluconeogenesis and is contraindicated if eGFR < 30 mL/min?", opts: ["Glimepiride", "Metformin", "Sitagliptin", "Pioglitazone"], rationale: "Metformin lowers hepatic glucose output and risks lactic acidosis when eGFR < 30." },
+          uz: { q: "Qaysi dori jigarda glyukoneogenezni kamaytiradi va eGFR < 30 ml/min bo'lganda qarshi ko'rsatma?", opts: ["Glimepirid", "Metformin", "Sitagliptin", "Pioglitazon"], rationale: "Metformin jigarda glyukoza hosil bo'lishini kamaytiradi, og'ir buyrak yetishmovchiligida laktatatsidoz xavfi bor." },
+          ru: { q: "Какой препарат снижает глюконеогенез в печени и противопоказан при СКФ < 30 мл/мин?", opts: ["Глимепирид", "Метформин", "Ситаглиптин", "Пиоглитазон"], rationale: "Метформин тормозит глюконеогенез и при СКФ < 30 несёт риск лактатацидоза." },
+          tr: { q: "Hangi ilaç hepatik glukoneogenezi azaltır ve eGFR < 30 mL/dk'da kontrendikedir?", opts: ["Glimepirid", "Metformin", "Sitagliptin", "Pioglitazon"], rationale: "Metformin hepatik glukoz üretimini azaltır; ağır böbrek yetmezliğinde laktik asidoz riski taşır." }
+        },
+        {
+          correct: 2,
+          en: { q: "Which beta-blocker is cardioselective (β1-selective)?", opts: ["Propranolol", "Carvedilol", "Metoprolol", "Labetalol"], rationale: "Metoprolol is β1-selective (BEAM: Bisoprolol, Esmolol, Atenolol, Metoprolol)." },
+          uz: { q: "Quyidagilardan qaysi biri kardioselektiv (β1) beta-blokator hisoblanadi?", opts: ["Propranolol", "Karvedilol", "Metoprolol", "Labetalol"], rationale: "Metoprolol β1-selektiv preparat (BEAM: Bisoprolol, Esmolol, Atenolol, Metoprolol)." },
+          ru: { q: "Какой из перечисленных бета-блокаторов является кардиоселективным (β1)?", opts: ["Пропранолол", "Карведилол", "Метопролол", "Лабеталол"], rationale: "Метопролол — β1-селективный препарат (BEAM)." },
+          tr: { q: "Aşağıdakilerden hangisi kardiyoselektif (β1) beta blokerdir?", opts: ["Propranolol", "Karvedilol", "Metoprolol", "Labetalol"], rationale: "Metoprolol β1-selektiftir (BEAM)." }
+        },
+        {
+          correct: 2,
+          en: { q: "Measured Ca is 8.0 mg/dL and Albumin is 2.0 g/dL. What is the Corrected Calcium?", opts: ["8.0 mg/dL", "8.8 mg/dL", "9.6 mg/dL", "10.4 mg/dL"], rationale: "Corrected Ca = 8.0 + 0.8 × (4.0 − 2.0) = 9.6 mg/dL." },
+          uz: { q: "Qondagi kalsiy 8.0 mg/dL, Albumin 2.0 g/dL. To'g'rilangan kalsiy qancha bo'ladi?", opts: ["8.0 mg/dL", "8.8 mg/dL", "9.6 mg/dL", "10.4 mg/dL"], rationale: "To'g'rilangan Ca = 8.0 + 0.8 × (4.0 − 2.0) = 9.6 mg/dL." },
+          ru: { q: "Общий кальций 8.0 мг/дл, альбумин 2.0 г/дл. Чему равен скорректированный кальций?", opts: ["8.0 мг/дл", "8.8 мг/дл", "9.6 мг/дл", "10.4 мг/дл"], rationale: "Скорректированный Ca = 8.0 + 0.8 × (4.0 − 2.0) = 9.6 мг/дл." },
+          tr: { q: "Ölçülen Ca 8.0 mg/dL ve Albümin 2.0 g/dL ise Düzeltilmiş Kalsiyum kaçtır?", opts: ["8.0 mg/dL", "8.8 mg/dL", "9.6 mg/dL", "10.4 mg/dL"], rationale: "Düzeltilmiş Ca = 8.0 + 0.8 × (4.0 − 2.0) = 9.6 mg/dL." }
+        },
+        {
+          correct: 1,
+          en: { q: "Which artery supplies the anterior LV wall and anterior 2/3 of the interventricular septum?", opts: ["RCA", "LAD (Left Anterior Descending)", "LCx", "PDA"], rationale: "The LAD supplies the anterior wall of the left ventricle and anterior 2/3 of the septum." },
+          uz: { q: "Chap qorincha old devori va qorinchalararo to'siqning oldingi 2/3 qismini qaysi arteriya ta'minlaydi?", opts: ["RCA (O'ng toj)", "LAD (Chap old tushuvchi)", "LCx (Aylanma)", "PDA"], rationale: "LAD chap qorincha old devori va to'siqning oldingi 2/3 qismini qon bilan ta'minlaydi." },
+          ru: { q: "Какая артерия кровоснабжает переднюю стенку ЛЖ и передние 2/3 межжелудочковой перегородки?", opts: ["ПКА (RCA)", "ПМЖВ (LAD)", "ОВ (LCx)", "ЗМЖВ"], rationale: "ПМЖВ (LAD) питает переднюю стенку ЛЖ и передние 2/3 перегородки." },
+          tr: { q: "Sol ventrikül ön duvarını ve septumun ön 2/3'ünü hangi arter besler?", opts: ["RCA", "LAD (Sol Ön İnen)", "LCx", "PDA"], rationale: "LAD, sol ventrikül ön duvarını ve septumun ön 2/3'ünü besler." }
+        }
+      ];
+
+      const MINI_DICT = [
+        { en: "heart", uz: "yurak", ru: "сердце", tr: "kalp" },
+        { en: "blood", uz: "qon", ru: "кровь", tr: "kan" },
+        { en: "pressure", uz: "bosim", ru: "давление", tr: "basınç" },
+        { en: "patient", uz: "bemor", ru: "пациент", tr: "hasta" },
+        { en: "treatment", uz: "davolash", ru: "лечение", tr: "tedavi" },
+        { en: "diagnosis", uz: "tashxis", ru: "диагноз", tr: "tanı" },
+        { en: "medicine", uz: "tibbiyot", ru: "медицина", tr: "tıp" },
+        { en: "study", uz: "o'qish", ru: "учёба", tr: "çalışma" },
+        { en: "muscle", uz: "mushak", ru: "мышца", tr: "kas" },
+        { en: "cell", uz: "hujayra", ru: "клетка", tr: "hücre" },
+        { en: "disease", uz: "kasallik", ru: "болезнь", tr: "hastalık" },
+        { en: "symptom", uz: "belgi", ru: "симптом", tr: "belirti" },
+        { en: "pain", uz: "og'riq", ru: "боль", tr: "ağrı" },
+        { en: "liver", uz: "jigar", ru: "печень", tr: "karaciğer" },
+        { en: "kidney", uz: "buyrak", ru: "почка", tr: "böbrek" },
+        { en: "lung", uz: "o'pka", ru: "лёгкое", tr: "akciğer" },
+        { en: "brain", uz: "miya", ru: "мозг", tr: "beyin" },
+        { en: "diabetes", uz: "qandli diabet", ru: "диабет", tr: "diyabet" },
+        { en: "hello", uz: "salom", ru: "здравствуйте", tr: "merhaba" },
+        { en: "thank you", uz: "rahmat", ru: "спасибо", tr: "teşekkür ederim" },
+        { en: "summary", uz: "xulosa", ru: "резюме", tr: "özet" },
+        { en: "important", uz: "muhim", ru: "важно", tr: "önemli" },
+        { en: "task", uz: "vazifa", ru: "задача", tr: "görev" },
+        { en: "research", uz: "tadqiqot", ru: "исследование", tr: "araştırma" }
+      ];
+
+      /* ---------------------------------------------------------------
+       * 3. STATE MANAGEMENT
+       * --------------------------------------------------------------- */
+      function getDefaultState() {
+        return {
+          lang: "en",
+          messages: [],
+          tasks: [{ id: "t_init1", title: "Review Cardiology Flashcards", time: "19:00", cat: "Study", done: false }],
+          memories: [{ id: "m_init1", text: "Speaks Uzbek, Russian, Turkish, and English", cat: "Preference", createdAt: new Date().toLocaleDateString() }],
+          flashcards: JSON.parse(JSON.stringify(DEFAULT_FLASHCARDS)),
+          profile: { name: "", focus: "Medical Studies & Productivity" },
+          chatContext: { lastTopic: null },
+          pin: ""
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return getDefaultState();
+          const parsed = JSON.parse(raw);
+          const def = getDefaultState();
+          return {
+            ...def, ...parsed,
+            profile: { ...def.profile, ...(parsed.profile || {}) },
+            chatContext: { ...def.chatContext, ...(parsed.chatContext || {}) },
+            flashcards: Array.isArray(parsed.flashcards) ? parsed.flashcards : def.flashcards
+          };
+        } catch { return getDefaultState(); }
+      }
+
+      let state = loadState();
+      let taskFilter = "all";
+      let fcIndex = 0;
+      let fcFlipped = false;
+      let editingFcId = null;
+      let quizIdx = 0;
+      let quizScore = 0;
+      let quizAnswered = false;
+      let triggeredReminders = new Set();
+
+      function saveState() {
+        if (state.messages.length > MAX_MESSAGES) {
+          state.messages = state.messages.slice(-MAX_MESSAGES);
+        }
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+        catch { showToast("Storage limit reached"); }
+      }
+
+      function T() { return I18N[state.lang] || I18N.en; }
+
+      function escapeHtml(str) {
+        return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+
+      function formatMessageHtml(text) {
+        let safe = escapeHtml(text);
+        safe = safe.replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+        safe = safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+        safe = safe.replace(/`([^`]+)`/g, "<code>$1</code>");
+        const lines = safe.split("\n");
+        let html = "", inUl = false;
+        for (const line of lines) {
+          const tr = line.trim();
+          if (tr.startsWith("• ") || tr.startsWith("- ")) {
+            if (!inUl) { html += "<ul>"; inUl = true; }
+            html += `<li>${tr.slice(2)}</li>`;
+          } else {
+            if (inUl) { html += "</ul>"; inUl = false; }
+            if (tr.length) html += `<p>${tr}</p>`;
+          }
+        }
+        if (inUl) html += "</ul>";
+        return html || `<p>${safe}</p>`;
+      }
+
+      function nowTime() { return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      /* ---------------------------------------------------------------
+       * 4. FULL MULTILINGUAL UI TRANSLATION SYNC
+       * --------------------------------------------------------------- */
+      function applyLanguage(lang) {
+        state.lang = lang;
+        saveState();
+        const t = T();
+
+        document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+        document.querySelector("#tabChat .lbl").textContent = t.tabs.chat;
+        document.querySelector("#tabStudy .lbl").textContent = t.tabs.study;
+        document.querySelector("#tabDocs .lbl").textContent = t.tabs.docs;
+        document.querySelector("#tabTasks .lbl").textContent = t.tabs.tasks;
+        document.querySelector("#tabVault .lbl").textContent = t.tabs.vault;
+        document.getElementById("statusLabel").textContent = t.status;
+        document.getElementById("chatInput").placeholder = t.placeholder;
+        document.getElementById("lockPrompt").textContent = t.lock.prompt;
+        document.getElementById("pinUnlockBtn").textContent = t.lock.unlockBtn;
+
+        const s = t.study;
+        document.getElementById("segFlash").textContent = s.segFlash;
+        document.getElementById("segQuiz").textContent = s.segQuiz;
+        document.getElementById("segCalc").textContent = s.segCalc;
+        document.getElementById("fcTitle").textContent = s.fcTitle;
+        document.getElementById("fcPrevBtn").textContent = s.fcPrev;
+        document.getElementById("fcNextBtn").textContent = s.fcNext;
+        document.getElementById("fcRestoreBtn").textContent = s.fcRestore;
+        document.getElementById("addFcHeading").textContent = editingFcId ? s.fcEditHead : s.fcAddHead;
+        document.getElementById("newFcCat").placeholder = s.fcCatPh;
+        document.getElementById("newFcQ").placeholder = s.fcQPh;
+        document.getElementById("newFcA").placeholder = s.fcAPh;
+        document.getElementById("addFcBtn").textContent = editingFcId ? s.fcUpdateBtn : s.fcSaveBtn;
+        document.getElementById("cancelFcEditBtn").textContent = s.fcCancelBtn;
+        document.getElementById("quizHeading").textContent = s.quizHead;
+        document.getElementById("quizRestartBtn").textContent = s.quizRestart;
+        document.getElementById("calcHeading").textContent = s.calcHead;
+        document.getElementById("lblBmi").textContent = s.bmiLabel;
+        document.getElementById("bmiWeight").placeholder = s.bmiWPh;
+        document.getElementById("bmiHeight").placeholder = s.bmiHPh;
+        document.getElementById("calcBmiBtn").textContent = s.calcBtn;
+        document.getElementById("lblMap").textContent = s.mapLabel;
+        document.getElementById("mapSbp").placeholder = s.mapSbpPh;
+        document.getElementById("mapDbp").placeholder = s.mapDbpPh;
+        document.getElementById("calcMapBtn").textContent = s.calcBtn;
+        document.getElementById("lblCa").textContent = s.caLabel;
+        document.getElementById("caMeas").placeholder = s.caPh;
+        document.getElementById("caAlb").placeholder = s.albPh;
+        document.getElementById("calcCaBtn").textContent = s.calcBtn;
+        document.getElementById("mnemHeading").textContent = s.mnemHead;
+        document.getElementById("mnemonicsList").innerHTML = s.mnemonics.map(m =>
+          `<div class="mnemonic-item"><strong>${escapeHtml(m.title)}</strong><div class="item-meta">${escapeHtml(m.desc)}</div></div>`
+        ).join("");
+
+        const d = t.docs;
+        document.getElementById("docsHeading").textContent = d.heading;
+        document.getElementById("docsSub").textContent = d.sub;
+        document.getElementById("docInput").placeholder = d.inputPh;
+        document.getElementById("docTemplateSelect").innerHTML = `
+          <option value="">${escapeHtml(d.tplDefault)}</option>
+          <option value="soap">${escapeHtml(d.tplSoap)}</option>
+          <option value="study">${escapeHtml(d.tplStudy)}</option>
+          <option value="email">${escapeHtml(d.tplEmail)}</option>
+          <option value="plan">${escapeHtml(d.tplPlan)}</option>
+        `;
+        document.getElementById("docSummarizeBtn").textContent = d.btnSum;
+        document.getElementById("docPolishBtn").textContent = d.btnPol;
+        document.getElementById("docTranslateBtn").textContent = d.btnTr;
+        document.getElementById("docCopyBtn").textContent = d.btnCopy;
+        document.getElementById("docToChatBtn").textContent = d.btnToChat;
+
+        const tk = t.tasks;
+        document.getElementById("tasksHeading").textContent = tk.heading;
+        document.getElementById("tasksSub").textContent = tk.sub;
+        document.getElementById("taskTitleInput").placeholder = tk.titlePh;
+        document.getElementById("addTaskBtn").textContent = tk.addBtn;
+        document.getElementById("fAllBtn").textContent = tk.fAll;
+        document.getElementById("fActiveBtn").textContent = tk.fActive;
+        document.getElementById("fDoneBtn").textContent = tk.fDone;
+        const prevTaskCat = document.getElementById("taskCatSelect").value || "Study";
+        document.getElementById("taskCatSelect").innerHTML = Object.keys(tk.cats)
+          .map(k => `<option value="${k}">${escapeHtml(tk.cats[k])}</option>`).join("");
+        document.getElementById("taskCatSelect").value = prevTaskCat;
+
+        const v = t.vault;
+        document.getElementById("profileHeading").textContent = v.profHead;
+        document.getElementById("lblUserName").textContent = v.lblName;
+        document.getElementById("userNameInput").placeholder = v.namePh;
+        document.getElementById("lblStudyFocus").textContent = v.lblFocus;
+        document.getElementById("studyFocusInput").placeholder = v.focusPh;
+        document.getElementById("saveProfileBtn").textContent = v.saveProfBtn;
+        document.getElementById("memoryHeading").textContent = v.memHead;
+        document.getElementById("memorySub").textContent = v.memSub;
+        document.getElementById("memoryInput").placeholder = v.memPh;
+        document.getElementById("addMemoryBtn").textContent = v.addMemBtn;
+        document.getElementById("memorySearchInput").placeholder = v.memSearchPh;
+        const prevMemCat = document.getElementById("memoryCatSelect").value || "Preference";
+        document.getElementById("memoryCatSelect").innerHTML = Object.keys(v.memCats)
+          .map(k => `<option value="${k}">${escapeHtml(v.memCats[k])}</option>`).join("");
+        document.getElementById("memoryCatSelect").value = prevMemCat;
+        document.getElementById("privHeading").textContent = v.privHead;
+        document.getElementById("privSub").textContent = v.privSub;
+        document.getElementById("pinSetInput").placeholder = v.pinPh;
+        document.getElementById("setPinBtn").textContent = v.setPinBtn;
+        document.getElementById("exportDataBtn").textContent = v.exportBtn;
+        document.getElementById("importTriggerBtn").textContent = v.importBtn;
+        document.getElementById("clearChatBtn").textContent = v.clearChatBtn;
+        document.getElementById("wipeAllBtn").textContent = v.wipeBtn;
+
+        const qa = document.getElementById("quickActions");
+        qa.innerHTML = "";
+        t.chips.forEach(c => {
+          const btn = document.createElement("button");
+          btn.className = "chip";
+          btn.textContent = c.label;
+          btn.onclick = () => handleUserChat(c.prompt);
+          qa.appendChild(btn);
+        });
+
+        if (state.messages.length === 0) {
+          state.messages.push({ id: Date.now(), role: "assistant", text: t.welcome, time: nowTime() });
+          saveState();
+        }
+        renderMessages();
+        renderFlashcard();
+        renderQuiz();
+        renderTasks();
+        renderMemories();
+      }
+
+      /* ---------------------------------------------------------------
+       * 5. OFFLINE DOCUMENT & RESEARCH ENGINES
+       * --------------------------------------------------------------- */
+      function summarizeText(raw) {
+        const clean = raw.trim().replace(/\s+/g, " ");
+        const sentences = clean.split(/(?<=[.!?])\s+/).filter(s => s.length > 8);
+        if (sentences.length <= 2) return `• ${clean}`;
+        const words = clean.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "").split(/\s+/);
+        const freq = {};
+        words.forEach(w => { if (w.length > 3) freq[w] = (freq[w] || 0) + 1; });
+        const scored = sentences.map((s, idx) => {
+          const sw = s.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "").split(/\s+/);
+          let score = sw.reduce((acc, w) => acc + (freq[w] || 0), 0) / Math.max(sw.length, 1);
+          if (idx === 0) score *= 1.25;
+          return { s, idx, score };
+        });
+        const keep = Math.max(2, Math.ceil(sentences.length * 0.4));
+        return scored.sort((a, b) => b.score - a.score).slice(0, keep).sort((a, b) => a.idx - b.idx).map(i => `• ${i.s}`).join("\n");
+      }
+
+      function polishText(raw) {
+        let out = raw.replace(/\r\n/g, "\n").replace(/[ \t]+/g, " ").trim();
+        out = out.replace(/\s+([.,!?;:])/g, "$1").replace(/([.,!?;:])([^\s\n0-9])/g, "$1 $2");
+        return out.replace(/(^\s*[a-zа-яёoʻgʻçşüöı]|[.!?]\s+[a-zа-яёoʻgʻçşüöı])/giu, m => m.toUpperCase());
+      }
+
+      function translateOffline(raw, targetLang) {
+        let result = raw.trim(), hits = 0;
+        const langs = ["en", "uz", "ru", "tr"];
+        const sortedDict = [...MINI_DICT].sort((a, b) => b.en.length - a.en.length);
+        sortedDict.forEach(entry => {
+          const targetWord = entry[targetLang];
+          langs.forEach(src => {
+            if (src === targetLang) return;
+            const escaped = entry[src].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const regex = new RegExp(`(^|[^\\p{L}])(${escaped})(?=[^\\p{L}]|$)`, "giu");
+            result = result.replace(regex, (m, p1) => { hits++; return p1 + targetWord; });
+          });
+        });
+        return { translated: result, hits };
+      }
+
+      async function freeWikipediaResearch(query, lang) {
+        const cleanQ = query.trim().replace(/\s+/g, "_");
+        const wikiLang = ["uz", "ru", "tr", "en"].includes(lang) ? lang : "en";
+        const scholarUrl = `https://scholar.google.com/scholar?q=${encodeURIComponent(query)}`;
+        const pubmedUrl = `https://pubmed.ncbi.nlm.nih.gov/?term=${encodeURIComponent(query)}`;
+        try {
+          const controller = new AbortController();
+          const tid = setTimeout(() => controller.abort(), 5000);
+          const res = await fetch(`https://${wikiLang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(cleanQ)}`, { signal: controller.signal });
+          clearTimeout(tid);
+          if (res.ok) {
+            const data = await res.json();
+            if (data.extract) {
+              return `**🔍 ${data.title}**\n${data.extract}\n\n• [Wikipedia](${data.content_urls?.desktop?.page || "https://" + wikiLang + ".wikipedia.org"})\n• [PubMed](${pubmedUrl})\n• [Google Scholar](${scholarUrl})`;
+            }
+          }
+        } catch {}
+        return `**🔍 "${query}"**\n• [PubMed](${pubmedUrl})\n• [Google Scholar](${scholarUrl})\n• [Wikipedia (${wikiLang.toUpperCase()})](https://${wikiLang}.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(query)})`;
+      }
+
+      /* ---------------------------------------------------------------
+       * 6. CONTEXT-AWARE CHAT ENGINE & CLEAN TASK PARSER
+       * --------------------------------------------------------------- */
+      function detectLanguageHint(text) {
+        if (/[а-яё]/i.test(text)) return "ru";
+        if (/[çğşüöı]/i.test(text) && /\b(merhaba|hatırla|açıkla|nedir|görev|araştır|saat|hatırlat)\b/i.test(text)) return "tr";
+        if (/\b(salom|eslab|tushuntir|nima|vazifa|eslat|qidir|haqida|soat|batafsil)\b/i.test(text)) return "uz";
+        return state.lang;
+      }
+
+      function extractTaskDetails(userText) {
+        const timeMatch = userText.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
+        const timeStr = timeMatch ? timeMatch[0].padStart(5, "0") : "";
+        let title = userText
+          .replace(/\b(?:soat|saat|at|в)?\s*([01]?\d|2[0-3]):([0-5]\d)(?:\s*['’]?\s*(?:da|de|ta|te))?\b/gi, " ")
+          .replace(/^(?:menga|bana|remind me to|remind me|add task|напомни мне|напомни|задача:|vazifa:|görev:)\s+/gi, " ")
+          .replace(/\s+\b(?:menga|bana|eslatib qo'y|eslat|hatırlat|yozib qo'y)\b\.?$/gi, " ")
+          .replace(/\s+\b(?:bana)\s+/gi, " ")
+          .replace(/(lash|ish|moq)ni$/i, "$1")
+          .replace(/\s+/g, " ")
+          .trim();
+
+        if (!title) title = userText;
+        title = title.charAt(0).toUpperCase() + title.slice(1);
+        const cat = /med|anat|cardio|kardio|pharm|tib|мед|tıp/i.test(title) ? "Medical" : "Study";
+        return { title, timeStr, cat };
+      }
+
+      async function generateAssistantReply(userText) {
+        const lower = userText.toLowerCase().trim();
+        const lang = detectLanguageHint(userText);
+        const userName = state.profile.name || "";
+        const hiName = userName ? `${userName}, ` : "";
+
+        const isFollowUpMore = /^(batafsil|yana|ko'proq|misol|nojo'ya|more|details|deeper|example|side effects|подробнее|ещё|пример|побочные|daha|detay|örnek|yan etki)/i.test(lower);
+        if (isFollowUpMore && state.chatContext.lastTopic) {
+          const topicEntry = MED_KNOWLEDGE.find(e => e.id === state.chatContext.lastTopic);
+          if (topicEntry && topicEntry.deep) {
+            return topicEntry.deep[lang] || topicEntry.deep.en;
+          }
+        }
+        if (/^(qisqartir|summarize|кратко|özetle)$/i.test(lower)) {
+          const lastBot = [...state.messages].reverse().find(m => m.role === "assistant");
+          if (lastBot) return `**📝 Summary:**\n${summarizeText(lastBot.text)}`;
+        }
+
+        if (/(what do you remember|my memor|nimalarni eslaysan|xotiram|что ты помнишь|neleri hatırlıyorsun)/i.test(lower)) {
+          if (state.memories.length === 0) {
+            return {
+              en: "No memories saved yet. Tell me `Remember that ...` anytime!",
+              uz: "Hozircha saqlangan xotiralar yo'q. `Eslab qol: ...` deb yozing!",
+              ru: "Память пока пуста. Напишите `Запомни: ...`!",
+              tr: "Henüz kayıtlı bilgi yok. `Hatırla: ...` yazabilirsiniz!"
+            }[lang];
+          }
+          const list = state.memories.slice(0, 8).map(m => `• **${m.cat}:** ${m.text}`).join("\n");
+          return {
+            en: `Here is what I remember${userName ? " about **" + userName + "**" : ""}:\n${list}`,
+            uz: `Siz haqingizda eslab qolganlarim${userName ? " (**" + userName + "**)" : ""}:\n${list}`,
+            ru: `Вот что я помню${userName ? " (**" + userName + "**)" : ""}:\n${list}`,
+            tr: `Hatırladıklarım${userName ? " (**" + userName + "**)" : ""}:\n${list}`
+          }[lang];
+        }
+
+        const memTriggers = ["remember that ", "remember:", "remember ", "eslab qol:", "eslab qol ", "запомни:", "запомни ", "hatırla:", "hatırla "];
+        for (const trig of memTriggers) {
+          const idx = lower.indexOf(trig);
+          if (idx !== -1) {
+            const fact = userText.slice(idx + trig.length).trim();
+            if (fact.length > 2) {
+              const cat = /med|study|tib|мед|tıp|anato|pharm/i.test(fact) ? "Medical" : "Preference";
+              state.memories.unshift({ id: "m" + Date.now(), text: fact, cat, createdAt: new Date().toLocaleDateString() });
+              saveState();
+              renderMemories();
+              return {
+                en: `🧠 Saved to your **Memory Vault**, ${hiName}I will keep this in mind: "${fact}"`,
+                uz: `🧠 **Xotiraga saqlandi**, ${hiName}buni eslab qoldim: "${fact}"`,
+                ru: `🧠 Сохранено в **Память**, ${hiName}учту это дальше: "${fact}"`,
+                tr: `🧠 **Hafıza Kasasına** kaydedildi, ${hiName}bunu dikkate alacağım: "${fact}"`
+              }[lang];
+            }
+          }
+        }
+
+        const taskTriggers = ["remind me", "add task", "eslat", "vazifa:", "напомни", "задача:", "hatırlat", "görev:"];
+        if (taskTriggers.some(tr => lower.includes(tr))) {
+          const { title, timeStr, cat } = extractTaskDetails(userText);
+          state.tasks.unshift({ id: "t" + Date.now(), title, time: timeStr, cat, done: false });
+          saveState();
+          renderTasks();
+          return {
+            en: `✅ Task added: **${title}**${timeStr ? " at **" + timeStr + "**" : ""}. Open **Tasks** to check it off or export to Calendar.`,
+            uz: `✅ Vazifa qo'shildi: **${title}**${timeStr ? " (**" + timeStr + "** da)" : ""}. **Vazifalar** bo'limidan ko'rishingiz mumkin!`,
+            ru: `✅ Задача добавлена: **${title}**${timeStr ? " в **" + timeStr + "**" : ""}. Откройте вкладку **Задачи**.`,
+            tr: `✅ Görev eklendi: **${title}**${timeStr ? " (**" + timeStr + "**)" : ""}. **Görevler** sekmesinden yönetebilirsiniz.`
+          }[lang];
+        }
+
+        if (/^(summarize:|qisqartir:|сократи:|özetle:)/i.test(lower)) {
+          return `**📝 Summary:**\n${summarizeText(userText.replace(/^[^:]+:/, "").trim())}`;
+        }
+        if (/^(translate:|tarjima:|переведи:|çevir:)/i.test(lower)) {
+          const trRes = translateOffline(userText.replace(/^[^:]+:/, "").trim(), lang);
+          return `**🌐 (${lang.toUpperCase()}):** ${trRes.translated}`;
+        }
+
+        for (const entry of MED_KNOWLEDGE) {
+          if (entry.keys.some(k => lower.includes(k))) {
+            state.chatContext.lastTopic = entry.id;
+            saveState();
+            const hint = {
+              en: "\n\n_Ask `more details` for contraindications & clinical pearls._",
+              uz: "\n\n_Qarshi ko'rsatmalar va qo'shimcha ma'lumot uchun `batafsil` deb yozing._",
+              ru: "\n\n_Напишите `подробнее` для противопоказаний и клинических деталей._",
+              tr: "\n\n_Kontrendikasyonlar ve klinik ipuçları için `detay` yazabilirsiniz._"
+            }[lang];
+            return (entry[lang] || entry.en) + hint;
+          }
+        }
+
+        if (/^(research|search|wikipedia|qidir|izla|найди|поиск|araştır)\b/i.test(lower)) {
+          const q = userText.replace(/^(research|search|wikipedia|qidir:|qidir|izla|найди:|найди|поиск|araştır:|araştır)\s*(wikipedia|for)?\s*/i, "").trim();
+          if (q.length > 1) return await freeWikipediaResearch(q, lang);
+        }
+
+        if (/^(hi|hello|hey|salom|assalom|привет|здравствуй|merhaba|selam)\b/i.test(lower)) {
+          return {
+            en: `Hello ${hiName}how can I help with your studies, tasks, or notes today?`,
+            uz: `Salom ${hiName}bugun o'qish, vazifalar yoki konspektlarda qanday yordam beray?`,
+            ru: `Здравствуйте, ${hiName}чем помочь сегодня с учёбой, задачами или заметками?`,
+            tr: `Merhaba ${hiName}bugün dersler, görevler veya notlar konusunda nasıl yardımcı olabilirim?`
+          }[lang];
+        }
+
+        const topicClean = userText.replace(/^(explain|what is|tushuntir|nima bu|объясни|что такое|açıkla|nedir)\s+/i, "").trim();
+        return {
+          en: `**📘 Study Breakdown: "${topicClean}"**\n• **Structure:** Definition → Mechanism → Key Example → Clinical Link.\n• **Online Lookup:** Type \`Research ${topicClean}\` to fetch Wikipedia + PubMed links.\n• **Tools:** Use **Med Study** for flashcards & calculators, or **Docs** to summarize text.`,
+          uz: `**📘 "${topicClean}" bo'yicha reja**\n• **Tizim:** Ta'rif → Mexanizm → Misol → Klinik ahamiyat.\n• **Qidiruv:** Internet bo'lsa \`Qidir: ${topicClean}\` deb yozing (Vikipediya + PubMed).\n• **Bo'limlar:** **Tibbiyot**da kartochka va testlar, **Hujjatlar**da matn tahrirlash mavjud.`,
+          ru: `**📘 План разбора «${topicClean}»**\n• **Структура:** Определение → Механизм → Пример → Клиническая связь.\n• **Поиск:** Напишите \`Найди: ${topicClean}\` для сводки из Википедии и PubMed.\n• **Инструменты:** Вкладки **Медицина** и **Документы** всегда под рукой.`,
+          tr: `**📘 "${topicClean}" Çalışma Çerçevesi**\n• **Yapı:** Tanım → Mekanizma → Örnek → Klinik Bağlantı.\n• **Araştırma:** \`Araştır: ${topicClean}\` yazarak Vikipedi + PubMed bağlantıları alabilirsiniz.\n• **Araçlar:** **Tıp Çalış** ve **Belgeler** sekmelerini kullanabilirsiniz.`
+        }[lang];
+      }
+
+      /* ---------------------------------------------------------------
+       * 7. RENDER FUNCTIONS
+       * --------------------------------------------------------------- */
+      function renderMessages() {
+        const box = document.getElementById("chatMessages");
+        const t = T();
+        box.innerHTML = "";
+        state.messages.forEach(m => {
+          const row = document.createElement("div");
+          row.className = `msg-row ${m.role}`;
+          const bubble = document.createElement("div");
+          bubble.className = "bubble";
+          bubble.innerHTML = m.role === "assistant" ? formatMessageHtml(m.text) : `<p>${escapeHtml(m.text)}</p>`;
+          const meta = document.createElement("div");
+          meta.className = "msg-meta";
+          meta.textContent = `${m.role === "assistant" ? "ORION" : (state.profile.name || t.you)} • ${m.time}`;
+          row.appendChild(bubble);
+          row.appendChild(meta);
+          box.appendChild(row);
+        });
+        box.scrollTop = box.scrollHeight;
+      }
+
+      async function handleUserChat(overrideText) {
+        const input = document.getElementById("chatInput");
+        const text = (overrideText !== undefined ? overrideText : input.value).trim();
+        if (!text) return;
+        if (overrideText === undefined) { input.value = ""; input.style.height = "auto"; }
+
+        state.messages.push({ id: Date.now(), role: "user", text, time: nowTime() });
+        saveState();
+        renderMessages();
+
+        const box = document.getElementById("chatMessages");
+        const typing = document.createElement("div");
+        typing.className = "msg-row assistant";
+        typing.innerHTML = `<div class="bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>`;
+        box.appendChild(typing);
+        box.scrollTop = box.scrollHeight;
+
+        const reply = await generateAssistantReply(text);
+        typing.remove();
+
+        state.messages.push({ id: Date.now() + 1, role: "assistant", text: reply, time: nowTime() });
+        saveState();
+        renderMessages();
+      }
+
+      function getCardDisplay(card) {
+        if (card.i18n) {
+          return card.i18n[state.lang] || card.i18n.en;
+        }
+        return { cat: card.cat, q: card.q, a: card.a };
+      }
+
+      function renderFlashcard() {
+        const s = T().study;
+        const cards = state.flashcards;
+        const restoreBtn = document.getElementById("fcRestoreBtn");
+        if (!cards.length) {
+          document.getElementById("fcCounter").textContent = "0 / 0";
+          document.getElementById("fcProgress").style.width = "0%";
+          document.getElementById("fcCategory").textContent = "—";
+          document.getElementById("fcText").textContent = s.fcEmpty;
+          document.getElementById("fcHint").textContent = "";
+          restoreBtn.style.display = "inline-flex";
+          return;
+        }
+        restoreBtn.style.display = "none";
+        if (fcIndex >= cards.length) fcIndex = 0;
+        if (fcIndex < 0) fcIndex = cards.length - 1;
+
+        const card = cards[fcIndex];
+        const content = getCardDisplay(card);
+        const masteredCount = cards.filter(c => c.mastered).length;
+        document.getElementById("fcCounter").textContent = `${fcIndex + 1} / ${cards.length} (${masteredCount} ✓)`;
+        document.getElementById("fcProgress").style.width = `${Math.round((masteredCount / cards.length) * 100)}%`;
+        document.getElementById("fcCategory").textContent = content.cat.toUpperCase() + (card.mastered ? " • " + s.fcMasteredTag : "");
+        document.getElementById("fcText").textContent = fcFlipped ? content.a : content.q;
+        document.getElementById("fcHint").textContent = fcFlipped ? s.fcHintBack : s.fcHintFront;
+        document.getElementById("fcMasterBtn").textContent = card.mastered ? s.fcUnmaster : s.fcMaster;
+      }
+
+      function renderQuiz() {
+        const s = T().study;
+        document.getElementById("quizBody").style.display = "block";
+        document.getElementById("quizSummary").style.display = "none";
+
+        const item = QUIZ_DATA[quizIdx];
+        const qData = item[state.lang] || item.en;
+        quizAnswered = false;
+        document.getElementById("quizScoreBadge").textContent = `${s.quizScore}: ${quizScore} / ${QUIZ_DATA.length}`;
+        document.getElementById("quizQuestion").textContent = `Q${quizIdx + 1}. ${qData.q}`;
+        const optsEl = document.getElementById("quizOptions");
+        optsEl.innerHTML = "";
+        document.getElementById("quizFeedback").style.display = "none";
+        const nextBtn = document.getElementById("quizNextBtn");
+        nextBtn.style.display = "none";
+
+        qData.opts.forEach((opt, i) => {
+          const btn = document.createElement("button");
+          btn.className = "quiz-opt";
+          btn.textContent = opt;
+          btn.onclick = () => {
+            if (quizAnswered) return;
+            quizAnswered = true;
+            const all = optsEl.querySelectorAll(".quiz-opt");
+            all[item.correct].classList.add("correct");
+            if (i === item.correct) quizScore++;
+            else btn.classList.add("wrong");
+            document.getElementById("quizScoreBadge").textContent = `${s.quizScore}: ${quizScore} / ${QUIZ_DATA.length}`;
+            const fb = document.getElementById("quizFeedback");
+            fb.style.display = "block";
+            fb.textContent = (i === item.correct ? s.quizCorrect : s.quizWrong) + qData.rationale;
+            nextBtn.textContent = (quizIdx === QUIZ_DATA.length - 1) ? s.quizFinish : s.quizNext;
+            nextBtn.style.display = "inline-flex";
+          };
+          optsEl.appendChild(btn);
+        });
+      }
+
+      function showQuizSummary() {
+        const s = T().study;
+        document.getElementById("quizBody").style.display = "none";
+        document.getElementById("quizSummary").style.display = "block";
+        const pct = Math.round((quizScore / QUIZ_DATA.length) * 100);
+        document.getElementById("quizFinalScore").textContent = `${quizScore} / ${QUIZ_DATA.length} (${pct}%)`;
+        document.getElementById("quizFinalMsg").textContent = `${s.quizDoneTitle} ` + (pct >= 80 ? s.quizDoneMsgHigh : s.quizDoneMsgMid);
+      }
+
+      function downloadTaskICS(task) {
+        const now = new Date();
+        const pad = n => String(n).padStart(2, "0");
+        const [hh, min] = (task.time || "09:00").split(":").map(Number);
+        const startDt = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, min, 0);
+        const endDt = new Date(startDt.getTime() + 60 * 60 * 1000);
+        const fmt = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+        const ics = [
+          "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//ORION AI//Assistant//EN", "BEGIN:VEVENT",
+          `UID:${task.id}@orion.ai`, `DTSTAMP:${fmt(now)}`, `DTSTART:${fmt(startDt)}`, `DTEND:${fmt(endDt)}`,
+          `SUMMARY:${task.title.replace(/[\r\n]/g, " ")}`, `DESCRIPTION:ORION AI (${task.cat})`,
+          "END:VEVENT", "END:VCALENDAR"
+        ].join("\r\n");
+        const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = "orion-reminder.ics"; a.click();
+        URL.revokeObjectURL(url);
+        showToast(T().toasts.icsReady);
+      }
+
+      function renderTasks() {
+        const list = document.getElementById("taskList");
+        const tk = T().tasks;
+        const filtered = state.tasks.filter(x => taskFilter === "active" ? !x.done : taskFilter === "done" ? x.done : true);
+        if (!filtered.length) { list.innerHTML = `<p class="sub" style="margin:0;">${escapeHtml(tk.empty)}</p>`; return; }
+        list.innerHTML = "";
+        filtered.forEach(task => {
+          const catLabel = tk.cats[task.cat] || task.cat || tk.cats.Study;
+          const row = document.createElement("div");
+          row.className = "list-item";
+          row.innerHTML = `
+            <div class="item-left">
+              <input type="checkbox" ${task.done ? "checked" : ""} />
+              <div>
+                <div class="item-title ${task.done ? "done" : ""}">${escapeHtml(task.title)}</div>
+                <div class="item-meta">
+                  <span class="badge ${task.cat === "Urgent" ? "warn" : ""}">${escapeHtml(catLabel)}</span>
+                  <span>${task.time ? "⏰ " + escapeHtml(task.time) : "📅 " + escapeHtml(tk.today)}</span>
+                </div>
+              </div>
+            </div>
+            <div class="item-actions">
+              <button class="icon-btn cal-btn" title="iPhone Calendar">📅</button>
+              <button class="icon-btn del-btn" title="Delete">✕</button>
+            </div>`;
+          row.querySelector("input").onchange = e => { task.done = e.target.checked; saveState(); renderTasks(); };
+          row.querySelector(".cal-btn").onclick = () => downloadTaskICS(task);
+          row.querySelector(".del-btn").onclick = () => { state.tasks = state.tasks.filter(x => x.id !== task.id); saveState(); renderTasks(); };
+          list.appendChild(row);
+        });
+      }
+
+      function renderMemories() {
+        const list = document.getElementById("memoryList");
+        const v = T().vault;
+        const q = (document.getElementById("memorySearchInput").value || "").toLowerCase().trim();
+        const filtered = state.memories.filter(m => !q || m.text.toLowerCase().includes(q) || m.cat.toLowerCase().includes(q));
+        if (!filtered.length) { list.innerHTML = `<p class="sub" style="margin:0;">${escapeHtml(v.memEmpty)}</p>`; return; }
+        list.innerHTML = "";
+        filtered.forEach(mem => {
+          const catLabel = v.memCats[mem.cat] || mem.cat;
+          const row = document.createElement("div");
+          row.className = "list-item";
+          row.innerHTML = `
+            <div class="item-left">
+              <span class="badge">${escapeHtml(catLabel)}</span>
+              <div><div class="item-title">${escapeHtml(mem.text)}</div><div class="item-meta">${escapeHtml(mem.createdAt)}</div></div>
+            </div>
+            <div class="item-actions"><button class="icon-btn del-btn" title="Delete">✕</button></div>`;
+          row.querySelector(".del-btn").onclick = () => { state.memories = state.memories.filter(x => x.id !== mem.id); saveState(); renderMemories(); };
+          list.appendChild(row);
+        });
+      }
+
+      /* ---------------------------------------------------------------
+       * 8. EVENT BINDINGS
+       * --------------------------------------------------------------- */
+      document.querySelectorAll(".lang-btn").forEach(btn => { btn.onclick = () => applyLanguage(btn.dataset.lang); });
+
+      document.querySelectorAll(".nav-tab").forEach(tab => {
+        tab.onclick = () => {
+          document.querySelectorAll(".nav-tab").forEach(t => t.classList.remove("active"));
+          document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+          tab.classList.add("active");
+          document.getElementById(tab.dataset.view).classList.add("active");
+        };
+      });
+
+      const chatInput = document.getElementById("chatInput");
+      chatInput.addEventListener("input", () => { chatInput.style.height = "auto"; chatInput.style.height = Math.min(chatInput.scrollHeight, 110) + "px"; });
+      chatInput.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleUserChat(); } });
+      document.getElementById("sendBtn").onclick = () => handleUserChat();
+
+      document.querySelectorAll("[data-study]").forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll("[data-study]").forEach(b => b.classList.remove("active"));
+          document.querySelectorAll("#studyView .sub-panel").forEach(p => p.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById(btn.dataset.study).classList.add("active");
+        };
+      });
+
+      document.getElementById("flashcardBox").onclick = () => { if (state.flashcards.length) { fcFlipped = !fcFlipped; renderFlashcard(); } };
+      document.getElementById("fcPrevBtn").onclick = () => { fcIndex--; fcFlipped = false; renderFlashcard(); };
+      document.getElementById("fcNextBtn").onclick = () => { fcIndex++; fcFlipped = false; renderFlashcard(); };
+      document.getElementById("fcMasterBtn").onclick = () => {
+        const card = state.flashcards[fcIndex];
+        if (!card) return;
+        card.mastered = !card.mastered;
+        saveState();
+        renderFlashcard();
+      };
+      document.getElementById("fcEditBtn").onclick = () => {
+        const card = state.flashcards[fcIndex];
+        if (!card) return;
+        const d = getCardDisplay(card);
+        editingFcId = card.id;
+        document.getElementById("newFcCat").value = d.cat;
+        document.getElementById("newFcQ").value = d.q;
+        document.getElementById("newFcA").value = d.a;
+        document.getElementById("cancelFcEditBtn").style.display = "inline-flex";
+        applyLanguage(state.lang);
+      };
+      document.getElementById("cancelFcEditBtn").onclick = () => {
+        editingFcId = null;
+        document.getElementById("newFcCat").value = "";
+        document.getElementById("newFcQ").value = "";
+        document.getElementById("newFcA").value = "";
+        document.getElementById("cancelFcEditBtn").style.display = "none";
+        applyLanguage(state.lang);
+      };
+      document.getElementById("fcDelBtn").onclick = () => {
+        const card = state.flashcards[fcIndex];
+        if (!card) return;
+        state.flashcards = state.flashcards.filter(c => c.id !== card.id);
+        if (editingFcId === card.id) document.getElementById("cancelFcEditBtn").click();
+        fcIndex = Math.max(0, fcIndex - 1);
+        fcFlipped = false;
+        saveState();
+        renderFlashcard();
+        showToast(T().toasts.fcDeleted);
+      };
+      document.getElementById("fcRestoreBtn").onclick = () => {
+        state.flashcards = JSON.parse(JSON.stringify(DEFAULT_FLASHCARDS));
+        fcIndex = 0; fcFlipped = false; saveState(); renderFlashcard();
+      };
+      document.getElementById("addFcBtn").onclick = () => {
+        const cat = document.getElementById("newFcCat").value.trim() || "Medical";
+        const q = document.getElementById("newFcQ").value.trim();
+        const a = document.getElementById("newFcA").value.trim();
+        if (!q || !a) { showToast(T().toasts.enterFc); return; }
+        if (editingFcId) {
+          const idx = state.flashcards.findIndex(c => c.id === editingFcId);
+          if (idx !== -1) state.flashcards[idx] = { id: editingFcId, cat, q, a, mastered: state.flashcards[idx].mastered };
+          editingFcId = null;
+          document.getElementById("cancelFcEditBtn").style.display = "none";
+          showToast(T().toasts.fcUpdated);
+        } else {
+          state.flashcards.push({ id: "fc_" + Date.now(), cat, q, a, mastered: false });
+          fcIndex = state.flashcards.length - 1;
+          showToast(T().toasts.fcSaved);
+        }
+        document.getElementById("newFcCat").value = "";
+        document.getElementById("newFcQ").value = "";
+        document.getElementById("newFcA").value = "";
+        fcFlipped = false;
+        saveState();
+        applyLanguage(state.lang);
+      };
+
+      document.getElementById("quizNextBtn").onclick = () => {
+        if (quizIdx < QUIZ_DATA.length - 1) { quizIdx++; renderQuiz(); }
+        else { showQuizSummary(); }
+      };
+      document.getElementById("quizRestartBtn").onclick = () => { quizIdx = 0; quizScore = 0; renderQuiz(); };
+
+      function setCalcOut(id, text, isErr) {
+        const el = document.getElementById(id);
+        el.textContent = text;
+        el.classList.toggle("err", !!isErr);
+      }
+      document.getElementById("calcBmiBtn").onclick = () => {
+        const s = T().study;
+        const w = parseFloat(document.getElementById("bmiWeight").value);
+        const hCm = parseFloat(document.getElementById("bmiHeight").value);
+        if (!isNaN(hCm) && hCm > 0 && hCm < 3) { setCalcOut("bmiResult", s.bmiMeterWarn, true); return; }
+        if (isNaN(w) || isNaN(hCm) || w < 10 || w > 400 || hCm < 40 || hCm > 260) { setCalcOut("bmiResult", s.bmiErr, true); return; }
+        const h = hCm / 100, bmi = w / (h * h);
+        const cat = bmi < 18.5 ? s.bmiCats[0] : bmi < 25 ? s.bmiCats[1] : bmi < 30 ? s.bmiCats[2] : s.bmiCats[3];
+        setCalcOut("bmiResult", `BMI: ${bmi.toFixed(1)} kg/m² (${cat})`, false);
+      };
+      document.getElementById("calcMapBtn").onclick = () => {
+        const s = T().study;
+        const sbp = parseFloat(document.getElementById("mapSbp").value);
+        const dbp = parseFloat(document.getElementById("mapDbp").value);
+        if (isNaN(sbp) || isNaN(dbp) || sbp < 40 || sbp > 300 || dbp < 20 || dbp > 200) { setCalcOut("mapResult", s.mapErr, true); return; }
+        if (sbp <= dbp) { setCalcOut("mapResult", s.mapOrderErr, true); return; }
+        const map = (sbp + 2 * dbp) / 3;
+        const note = map < 65 ? s.mapLow : map > 100 ? s.mapHigh : s.mapNorm;
+        setCalcOut("mapResult", `MAP: ${map.toFixed(1)} mmHg — ${note}`, false);
+      };
+      document.getElementById("calcCaBtn").onclick = () => {
+        const s = T().study;
+        const ca = parseFloat(document.getElementById("caMeas").value);
+        const alb = parseFloat(document.getElementById("caAlb").value);
+        if (isNaN(ca) || isNaN(alb) || ca < 2 || ca > 20 || alb < 0.5 || alb > 7.0) { setCalcOut("caResult", s.caErr, true); return; }
+        const corr = ca + 0.8 * (4.0 - alb);
+        setCalcOut("caResult", `Ca: ${corr.toFixed(2)} mg/dL (${s.caNormNote})`, false);
+      };
+
+      function showDocResult(text, rawInput) {
+        const d = T().docs;
+        const out = document.getElementById("docOutput");
+        out.style.display = "block";
+        out.textContent = text;
+        document.getElementById("docOutputActions").style.display = "flex";
+        const words = rawInput.trim() ? rawInput.trim().split(/\s+/).length : 0;
+        const readMin = Math.max(1, Math.ceil(words / 200));
+        document.getElementById("docStats").innerHTML = `
+          <span class="badge">${words} ${escapeHtml(d.words)}</span>
+          <span class="badge">${rawInput.length} ${escapeHtml(d.chars)}</span>
+          <span class="badge">~${readMin} ${escapeHtml(d.minRead)}</span>`;
+      }
+      document.getElementById("docTemplateSelect").onchange = e => {
+        const val = e.target.value;
+        if (!val) return;
+        document.getElementById("docInput").value = T().docs.templates[val] || "";
+        e.target.value = "";
+      };
+      document.getElementById("docSummarizeBtn").onclick = () => {
+        const raw = document.getElementById("docInput").value.trim();
+        if (!raw) { showToast(T().toasts.enterText); return; }
+        showDocResult(summarizeText(raw), raw);
+      };
+      document.getElementById("docPolishBtn").onclick = () => {
+        const raw = document.getElementById("docInput").value.trim();
+        if (!raw) { showToast(T().toasts.enterText); return; }
+        showDocResult(polishText(raw), raw);
+      };
+      document.getElementById("docTranslateBtn").onclick = () => {
+        const raw = document.getElementById("docInput").value.trim();
+        if (!raw) { showToast(T().toasts.enterText); return; }
+        const res = translateOffline(raw, document.getElementById("docTargetLang").value);
+        showDocResult(`${res.translated}\n\n[${T().docs.glossMatches}: ${res.hits}]`, raw);
+      };
+      document.getElementById("docCopyBtn").onclick = async () => {
+        try { await navigator.clipboard.writeText(document.getElementById("docOutput").textContent); showToast(T().toasts.copied); }
+        catch { showToast(T().toasts.copyManual); }
+      };
+      document.getElementById("docToChatBtn").onclick = () => {
+        const txt = document.getElementById("docOutput").textContent;
+        document.getElementById("tabChat").click();
+        handleUserChat(txt.slice(0, 300));
+      };
+
+      document.getElementById("addTaskBtn").onclick = () => {
+        const titleEl = document.getElementById("taskTitleInput");
+        const title = titleEl.value.trim();
+        if (!title) { showToast(T().toasts.enterTask); return; }
+        state.tasks.unshift({ id: "t" + Date.now(), title, time: document.getElementById("taskTimeInput").value, cat: document.getElementById("taskCatSelect").value, done: false });
+        titleEl.value = ""; document.getElementById("taskTimeInput").value = "";
+        saveState(); renderTasks(); showToast(T().toasts.saved);
+      };
+      document.querySelectorAll("[data-tfilter]").forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll("[data-tfilter]").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active"); taskFilter = btn.dataset.tfilter; renderTasks();
+        };
+      });
+
+      function syncProfileInputs() {
+        document.getElementById("userNameInput").value = state.profile.name || "";
+        document.getElementById("studyFocusInput").value = state.profile.focus || "";
+      }
+      document.getElementById("saveProfileBtn").onclick = () => {
+        state.profile.name = document.getElementById("userNameInput").value.trim();
+        state.profile.focus = document.getElementById("studyFocusInput").value.trim() || "Medical Studies & Productivity";
+        saveState(); showToast(T().toasts.saved);
+      };
+      document.getElementById("addMemoryBtn").onclick = () => {
+        const textEl = document.getElementById("memoryInput");
+        const text = textEl.value.trim();
+        if (!text) { showToast(T().toasts.enterMem); return; }
+        state.memories.unshift({ id: "m" + Date.now(), text, cat: document.getElementById("memoryCatSelect").value, createdAt: new Date().toLocaleDateString() });
+        textEl.value = ""; saveState(); renderMemories(); showToast(T().toasts.saved);
+      };
+      document.getElementById("memorySearchInput").addEventListener("input", renderMemories);
+
+      document.getElementById("setPinBtn").onclick = () => {
+        const pin = document.getElementById("pinSetInput").value.trim();
+        if (pin && !/^\d{4,6}$/.test(pin)) { showToast(T().toasts.pinInvalid); return; }
+        state.pin = pin; saveState(); document.getElementById("pinSetInput").value = "";
+        showToast(pin ? T().toasts.pinSet : T().toasts.pinRemoved);
+      };
+      document.getElementById("exportDataBtn").onclick = () => {
+        const blob = new Blob([JSON.stringify({ assistant: "ORION AI", exportedAt: new Date().toISOString(), state }, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a"); a.href = url; a.download = "orion-ai-backup.json"; a.click();
+        URL.revokeObjectURL(url); showToast(T().toasts.backupExported);
+      };
+      document.getElementById("importTriggerBtn").onclick = () => document.getElementById("importFileInput").click();
+      document.getElementById("importFileInput").onchange = e => {
+        const file = e.target.files[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            const imported = parsed.state || parsed;
+            if (!imported || typeof imported !== "object") throw new Error();
+            state = { ...getDefaultState(), ...imported };
+            saveState(); syncProfileInputs(); applyLanguage(state.lang || "en");
+            showToast(T().toasts.backupRestored);
+          } catch { showToast(T().toasts.backupInvalid); }
+        };
+        reader.readAsText(file); e.target.value = "";
+      };
+      document.getElementById("clearChatBtn").onclick = () => {
+        state.messages = []; state.chatContext.lastTopic = null; saveState(); applyLanguage(state.lang); showToast(T().toasts.chatCleared);
+      };
+      document.getElementById("wipeAllBtn").onclick = () => {
+        if (confirm(T().toasts.wipeConfirm)) {
+          localStorage.removeItem(STORAGE_KEY);
+          state = getDefaultState(); fcIndex = 0; fcFlipped = false; quizIdx = 0; quizScore = 0;
+          syncProfileInputs(); applyLanguage("en"); showToast(T().toasts.allErased);
+        }
+      };
+
+      function tryUnlockPin() {
+        const entered = document.getElementById("pinUnlockInput").value;
+        if (entered === state.pin) {
+          document.getElementById("lockScreen").classList.remove("active");
+          document.getElementById("pinUnlockInput").value = "";
+        } else {
+          document.getElementById("lockPrompt").textContent = T().lock.wrong;
+        }
+      }
+      if (state.pin) document.getElementById("lockScreen").classList.add("active");
+      document.getElementById("pinUnlockBtn").onclick = tryUnlockPin;
+      document.getElementById("pinUnlockInput").addEventListener("keydown", e => { if (e.key === "Enter") tryUnlockPin(); });
+
+      setInterval(() => {
+        const now = new Date();
+        const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+        state.tasks.forEach(t => {
+          if (!t.done && t.time === hhmm && !triggeredReminders.has(t.id + hhmm)) {
+            triggeredReminders.add(t.id + hhmm);
+            showToast(`${T().toasts.reminderPrefix} ${t.title}`);
+          }
+        });
+      }, 15000);
+
+      syncProfileInputs();
+      applyLanguage(state.lang);
+    })();
+  </script>
+</body>
+</html>
+```
