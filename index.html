@@ -1499,32 +1499,77 @@
         box.scrollTop = box.scrollHeight;
       }
 
-      async function handleUserChat(overrideText) {
-        const input = document.getElementById("chatInput");
-        const text = (overrideText !== undefined ? overrideText : input.value).trim();
-        if (!text) return;
-        if (overrideText === undefined) { input.value = ""; input.style.height = "auto"; }
+async function handleUserChat(overrideText) {
+  const input = document.getElementById("chatInput");
+  const text = (overrideText !== undefined ? overrideText : input.value).trim();
 
-        state.messages.push({ id: Date.now(), role: "user", text, time: nowTime() });
-        saveState();
-        renderMessages();
+  if (!text) return;
 
-        const box = document.getElementById("chatMessages");
-        const typing = document.createElement("div");
-        typing.className = "msg-row assistant";
-        typing.innerHTML = `<div class="bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>`;
-        box.appendChild(typing);
-        box.scrollTop = box.scrollHeight;
+  if (overrideText === undefined) {
+    input.value = "";
+    input.style.height = "auto";
+  }
 
-        const reply = await generateAssistantReply(text);
-        typing.remove();
+  state.messages.push({
+    id: Date.now(),
+    role: "user",
+    text,
+    time: nowTime()
+  });
 
-        state.messages.push({ id: Date.now() + 1, role: "assistant", text: reply, time: nowTime() });
-        saveState();
-        renderMessages();
-      }
+  saveState();
+  renderMessages();
 
-      function getCardDisplay(card) {
+  const box = document.getElementById("chatMessages");
+  const typing = document.createElement("div");
+  typing.className = "msg-row assistant";
+  typing.innerHTML = `<div class="bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>`;
+  box.appendChild(typing);
+  box.scrollTop = box.scrollHeight;
+
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        messages: state.messages.slice(-12).map(m => ({
+          role: m.role,
+          content: m.text
+        }))
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "API connection failed.");
+    }
+
+    const reply = data.reply || "No response received.";
+
+    state.messages.push({
+      id: Date.now() + 1,
+      role: "assistant",
+      text: reply,
+      time: nowTime()
+    });
+
+  } catch (error) {
+    state.messages.push({
+      id: Date.now() + 1,
+      role: "assistant",
+      text: "⚠️ ORION AI bilan bog‘lanishda xatolik yuz berdi. API sozlamalarini tekshiring.",
+      time: nowTime()
+    });
+  } finally {
+    typing.remove();
+    saveState();
+    renderMessages();
+  }
+}
+function getCardDisplay(card) {
         if (card.i18n) {
           return card.i18n[state.lang] || card.i18n.en;
         }
